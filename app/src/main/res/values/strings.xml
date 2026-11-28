@@ -90,6 +90,13 @@
     <string name="action_choose_photo">Gallery</string>
     <string name="action_remove_photo">Remove</string>
     <string name="desc_photo_preview">Attached proof of completed chore</string>
+    <string name="action_how_to">How-To</string>
+    <string name="how_to_guide_badge">PAULA\'S LIFE-SKILLS GUIDE</string>
+    <string name="how_to_steps_header">Step-by-Step Instructions</string>
+    <string name="action_watch_youtube">Watch Video on YouTube</string>
+    <string name="action_got_it">Got It!</string>
+    <string name="hint_tutorial_url">YouTube Tutorial Video Link (optional)</string>
+    <string name="error_youtube_launch">Unable to open YouTube video</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>

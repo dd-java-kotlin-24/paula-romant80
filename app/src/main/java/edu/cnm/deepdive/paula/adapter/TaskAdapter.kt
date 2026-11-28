@@ -36,7 +36,8 @@ import java.time.format.FormatStyle
  */
 class TaskAdapter(
     private val onTaskClick: (Task) -> Unit,
-    private val onTaskChecked: (Task, Boolean) -> Unit
+    private val onTaskChecked: (Task, Boolean) -> Unit,
+    private val onHowToClick: (Task) -> Unit
 ) : ListAdapter<Task, TaskAdapter.TaskViewHolder>(TaskDiffCallback) {
 
     private var categoryNames: Map<Long, String> = emptyMap()
@@ -126,6 +127,11 @@ class TaskAdapter(
 
             // Photo Proof Indicator
             binding.photoIndicator.isVisible = !task.photoUri.isNullOrBlank()
+
+            // How-To Learning Guide Action
+            binding.howToChip.setOnClickListener {
+                onHowToClick(task)
+            }
 
             // Entire Card Click
             binding.root.setOnClickListener {

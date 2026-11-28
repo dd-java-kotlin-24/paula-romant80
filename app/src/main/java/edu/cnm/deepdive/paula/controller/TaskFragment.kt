@@ -95,6 +95,15 @@ class TaskFragment : Fragment() {
                 if (isChecked) {
                     CelebrationManager.celebrateTaskCompletion(this@TaskFragment, task, allTasks)
                 }
+            },
+            onHowToClick = { task ->
+                if (!parentFragmentManager.isStateSaved) {
+                    HowToBottomSheetFragment.newInstance(
+                        title = task.title,
+                        notes = task.notes,
+                        tutorialUrl = task.tutorialUrl
+                    ).show(parentFragmentManager, HowToBottomSheetFragment.TAG)
+                }
             }
         )
         binding.tasksRecyclerView.adapter = taskAdapter

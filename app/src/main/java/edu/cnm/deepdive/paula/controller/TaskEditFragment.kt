@@ -349,6 +349,8 @@ class TaskEditFragment : DialogFragment() {
             attachedPhotoUri = null
             showAttachedPhoto(null)
         }
+
+        binding.tutorialUrlInput.setText(task.tutorialUrl.orEmpty())
     }
 
     private fun launchCamera() {
@@ -497,6 +499,7 @@ class TaskEditFragment : DialogFragment() {
             else -> 1
         }
         val notes = binding.notesInput.text?.toString()?.trim()
+        val tutorialUrl = binding.tutorialUrlInput.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
 
         binding.saveButton.isEnabled = false
 
@@ -508,7 +511,8 @@ class TaskEditFragment : DialogFragment() {
             dueDate = selectedDueDate,
             priority = priority,
             notes = if (notes.isNullOrBlank()) null else notes,
-            photoUri = photoUriString
+            photoUri = photoUriString,
+            tutorialUrl = tutorialUrl
         ) ?: Task(
             userId = userId,
             title = title,
@@ -516,7 +520,8 @@ class TaskEditFragment : DialogFragment() {
             dueDate = selectedDueDate,
             priority = priority,
             notes = if (notes.isNullOrBlank()) null else notes,
-            photoUri = photoUriString
+            photoUri = photoUriString,
+            tutorialUrl = tutorialUrl
         )
 
         taskViewModel.save(taskToSave) {
