@@ -177,7 +177,7 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Watch Video Tutorial Button -->
+        <!-- Watch / Search Video Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_watch_youtube"
             style="@style/Widget.Material3.Button"
@@ -190,6 +190,32 @@
             app:iconGravity="textStart"
             app:iconPadding="10dp"
             app:cornerRadius="16dp"
+            android:layout_marginBottom="6dp" />
+
+        <!-- Status Helper for Unmapped Tasks -->
+        <TextView
+            android:id="@+id/how_to_video_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/how_to_no_video_hint"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:gravity="center"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!-- Link Custom YouTube Video Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_link_custom_video"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/action_link_custom_video"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            app:icon="@drawable/ic_add"
+            app:iconGravity="textStart"
+            app:cornerRadius="14dp"
             android:layout_marginBottom="6dp" />
 
         <!-- Optional External YouTube Escape Hatch -->

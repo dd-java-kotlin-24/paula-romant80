@@ -98,11 +98,15 @@ class TaskFragment : Fragment() {
             },
             onHowToClick = { task ->
                 if (!parentFragmentManager.isStateSaved) {
-                    HowToBottomSheetFragment.newInstance(
+                    val sheet = HowToBottomSheetFragment.newInstance(
                         title = task.title,
                         notes = task.notes,
                         tutorialUrl = task.tutorialUrl
-                    ).show(parentFragmentManager, HowToBottomSheetFragment.TAG)
+                    )
+                    sheet.onTutorialUrlLinked = { newUrl ->
+                        taskViewModel.save(task.copy(tutorialUrl = newUrl))
+                    }
+                    sheet.show(parentFragmentManager, HowToBottomSheetFragment.TAG)
                 }
             }
         )

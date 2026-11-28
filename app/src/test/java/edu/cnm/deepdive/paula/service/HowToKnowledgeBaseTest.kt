@@ -2,7 +2,6 @@ package edu.cnm.deepdive.paula.service
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -22,6 +21,16 @@ class HowToKnowledgeBaseTest {
         assertTrue(guide.searchKeywords.contains("set a table", ignoreCase = true))
         assertTrue(guide.videoOptions.isNotEmpty())
         assertEquals("U8ZCaB7XyJQ", guide.videoOptions.first().videoId)
+    }
+
+    @Test
+    fun resolveGuide_takeBusToSchool_returnsPublicTransitStepsAndVideo() {
+        val guide = HowToKnowledgeBase.resolveGuide("Take the bus to school")
+        assertEquals("Taking Public Transit & School Bus", guide.choreTitle)
+        assertTrue(guide.steps.any { it.contains("bus", ignoreCase = true) })
+        assertTrue(guide.steps.any { it.contains("pass", ignoreCase = true) })
+        assertFalse(guide.videoOptions.isEmpty())
+        assertEquals("JpMvH2UerNg", guide.videoOptions.first().videoId)
     }
 
     @Test

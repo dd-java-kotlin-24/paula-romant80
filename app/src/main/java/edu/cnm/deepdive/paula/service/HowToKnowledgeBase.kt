@@ -54,6 +54,121 @@ object HowToKnowledgeBase {
                 )
             }
 
+            // Public Transit & School Bus
+            combined.containsAny("bus", "transit", "train", "subway", "commute", "ride the bus", "take the bus", "school bus", "metro", "catch the bus") -> {
+                HowToGuide(
+                    choreTitle = "Taking Public Transit & School Bus",
+                    summary = "Riding the bus is smooth and stress-free when you check your schedule and prep your pass before walking out the door.",
+                    steps = listOf(
+                        "Check your transit app or school schedule for your route number and departure time.",
+                        "Pack essentials: backpack, student ID or bus pass, fare/phone, and house keys.",
+                        "Arrive at the bus stop 5 minutes early so you never have to rush or worry about missing it.",
+                        "Check the digital sign above the windshield as the bus approaches to confirm route and direction.",
+                        "Step on board, tap your pass or show ID, and take a seat or hold a secure handrail.",
+                        "Watch for your stop and pull the yellow cord or press the stop button one block ahead."
+                    ),
+                    searchKeywords = "how to ride city bus public transit for beginners",
+                    videoOptions = listOf(
+                        VideoOption("⚡ How to Ride the Bus", "JpMvH2UerNg"),
+                        VideoOption("📋 Transit Basics", "T8ezFxfIfbk")
+                    )
+                )
+            }
+
+            // Cooking & Meal Preparation
+            combined.containsAny("cook", "cooking", "meal prep", "prepare meal", "make breakfast", "make lunch", "make dinner", "bake", "recipe", "groceries", "eggs", "pack lunch", "sandwich") -> {
+                HowToGuide(
+                    choreTitle = "Cooking & Meal Preparation",
+                    summary = "Cooking at home is simple and satisfying when you prep all your ingredients before turning on the heat.",
+                    steps = listOf(
+                        "Wash your hands with warm soapy water for 20 seconds before handling food.",
+                        "Mise en place: Gather all ingredients, cutting board, knife, pans, and spices onto the counter first.",
+                        "Prep first: Chop, measure, and open cans before you turn on the stove or oven.",
+                        "Cook with a timer running so you never lose track of food on the burner.",
+                        "Clean as you go: Wipe down counters and rinse prep bowls while food simmers."
+                    ),
+                    searchKeywords = "basic cooking skills for beginners easy step by step",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Basic Cooking", "7sE2Z9Y0zG0")
+                    )
+                )
+            }
+
+            // Morning Routine & Personal Hygiene
+            combined.containsAny("hygiene", "shower", "teeth", "brush teeth", "shave", "meds", "medicine", "vitamins", "get dressed", "groom") -> {
+                HowToGuide(
+                    choreTitle = "Personal Care & Hygiene Routine",
+                    summary = "A steady self-care routine grounds your morning and gives you clear mental energy for the whole day.",
+                    steps = listOf(
+                        "Brush your teeth for 2 full minutes, reaching front, back, and chewing surfaces, then floss.",
+                        "Wash your face with warm water and cleanser, then pat dry with a clean towel.",
+                        "Take scheduled daily vitamins or medications with a full glass of water.",
+                        "Apply deodorant and dress in fresh, comfortable clothes suited for the day's weather."
+                    ),
+                    searchKeywords = "daily personal hygiene routine habits step by step",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Daily Hygiene", "3e8L5T1_vI0")
+                    )
+                )
+            }
+
+            // Pet Care & Walking
+            combined.containsAny("dog", "cat", "pet", "walk dog", "feed dog", "feed cat", "litter", "vet", "puppy", "kitten") -> {
+                HowToGuide(
+                    choreTitle = "Pet Care & Feeding",
+                    summary = "Pets thrive on consistent schedules, and caring for them builds rewarding daily rhythm.",
+                    steps = listOf(
+                        "Check and wash pet food and water bowls; refill with fresh, clean water.",
+                        "Measure exact food portion according to their diet guidelines.",
+                        "For dogs: clip on the leash, grab waste bags, and head out for a 15–20 minute walk.",
+                        "For cats: scoop the litter box daily into a bag and dispose properly."
+                    ),
+                    searchKeywords = "how to care for pets daily routine dog walking feeding",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Pet Care Routine", "b5AWQ5aBpsE")
+                    )
+                )
+            }
+
+            // Fitness & Exercise
+            combined.containsAny("workout", "gym", "exercise", "run", "running", "stretch", "walk", "cardio", "lift", "weights") -> {
+                HowToGuide(
+                    choreTitle = "Fitness & Workout Session",
+                    summary = "Moving your body releases endorphins, sharpens focus, and clears mental fatigue.",
+                    steps = listOf(
+                        "Put on athletic clothes and comfortable workout shoes.",
+                        "Fill a reusable water bottle and grab a small towel.",
+                        "Warm up for 3–5 minutes with light dynamic stretches or easy walking.",
+                        "Follow your planned workout routine with steady breathing and good form.",
+                        "Cool down for 2 minutes and hydrate with plenty of water."
+                    ),
+                    searchKeywords = "beginner workout routine easy step by step at home",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Quick Workout", "yv3G2xS1j0U")
+                    )
+                )
+            }
+
+            // Setting table
+            combined.containsAny("table", "set the table", "setting table", "place setting", "dining") -> {
+                HowToGuide(
+                    choreTitle = "Setting the Table",
+                    summary = "A proper basic place setting makes any meal feel intentional and organized.",
+                    steps = listOf(
+                        "Place the dinner plate in the center of the placemat or seating area.",
+                        "Place the dinner fork on the left side of the plate (napkin underneath or to the left).",
+                        "Place the dinner knife on the right side of the plate, blade pointing inward toward the plate.",
+                        "Place the soup/dessert spoon to the right of the knife.",
+                        "Set the water or drinking glass at the top-right corner, just above the knife."
+                    ),
+                    searchKeywords = "how to set a table basic place setting step by step",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Quick Demo", "U8ZCaB7XyJQ"),
+                        VideoOption("📋 Step-by-Step", "V52nGn-coKo")
+                    )
+                )
+            }
+
             // Folding laundry / clothes
             combined.containsAny("laundry", "fold", "folding", "clothes", "shirt", "pants", "blanket", "quilt") -> {
                 HowToGuide(
@@ -163,17 +278,18 @@ object HowToKnowledgeBase {
                 )
             }
 
-            // General / Fallback for any other custom task
+            // General / Fallback for any other custom task (Executive-Dysfunction Friendly)
             else -> {
                 val capitalized = title.replaceFirstChar { it.uppercase() }
                 HowToGuide(
                     choreTitle = capitalized,
-                    summary = "Break $title into small, manageable milestones with Paula's guidance.",
+                    summary = "Break \"$title\" into calm, manageable micro-actions with Paula's guidance.",
                     steps = listOf(
-                        "Prepare your space: Gather all needed tools and supplies before getting started.",
-                        "Set a timer for 10–15 minutes and focus purely on the first small step.",
-                        "Work with steady pacing—one step at a time, keeping your workspace neat as you go.",
-                        "Review your finished work, celebrate your progress, and check it off your list!"
+                        "Clarify the finish line: What does 'done' look like for this specific task?",
+                        "Gather the essentials: Collect whatever tools, items, or information you need first.",
+                        "Take the 2-minute starter action: Complete the very first micro-step to build momentum.",
+                        "Stay focused on this single task until finished or until your timer rings.",
+                        "Review your finished work, celebrate your follow-through, and check it off!"
                     ),
                     searchKeywords = "how to $title step by step tutorial for beginners"
                 )
