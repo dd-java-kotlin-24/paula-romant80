@@ -290,20 +290,21 @@ object HowToKnowledgeBase {
                 )
             }
 
-            // General / Fallback for any other custom task (Executive-Dysfunction Friendly)
+            // Custom user task (Option 2: Pure Tutorial Vault - zero fake steps)
             else -> {
                 val capitalized = title.replaceFirstChar { it.uppercase() }
+                val customSummary = if (!notes.isNullOrBlank()) {
+                    notes
+                } else if (customId != null) {
+                    "Distraction-free video tutorial linked for this task."
+                } else {
+                    "Search YouTube for tutorials or link any video to watch right here distraction-free."
+                }
                 HowToGuide(
                     choreTitle = capitalized,
-                    summary = "Break \"$title\" into calm, manageable micro-actions with Paula's guidance.",
-                    steps = listOf(
-                        "Clarify the finish line: What does 'done' look like for this task?",
-                        "Gather the essentials: Collect whatever tools, items, or information you need first.",
-                        "Take the 2-minute starter action: Complete the very first micro-step to build momentum.",
-                        "Stay focused on this single task until finished or until your timer rings.",
-                        "Review your finished work, celebrate your follow-through, and check it off!"
-                    ),
-                    searchKeywords = "how to $title step by step tutorial for beginners"
+                    summary = customSummary,
+                    steps = emptyList(),
+                    searchKeywords = "how to $title tutorial step by step"
                 )
             }
         }

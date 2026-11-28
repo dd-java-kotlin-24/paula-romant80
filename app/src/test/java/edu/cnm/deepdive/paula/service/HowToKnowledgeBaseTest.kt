@@ -66,10 +66,10 @@ class HowToKnowledgeBaseTest {
     }
 
     @Test
-    fun resolveGuide_customTask_returnsFallbackGuidance() {
+    fun resolveGuide_customTask_returnsTutorialVaultModeWithZeroFakeSteps() {
         val guide = HowToKnowledgeBase.resolveGuide("Fix bicycle pedal")
         assertEquals("Fix bicycle pedal", guide.choreTitle)
-        assertFalse(guide.steps.isEmpty())
+        assertTrue(guide.steps.isEmpty(), "Custom tasks must have 0 fake steps in Option 2 Pure Tutorial Vault")
         assertTrue(guide.searchKeywords.contains("Fix bicycle pedal", ignoreCase = true))
     }
 

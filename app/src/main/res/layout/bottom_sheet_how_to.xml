@@ -86,6 +86,7 @@
 
         <!-- Steps Section Title -->
         <TextView
+            android:id="@+id/how_to_steps_header"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/how_to_steps_header"
