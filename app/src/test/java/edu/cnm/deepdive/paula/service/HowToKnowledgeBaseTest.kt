@@ -2,11 +2,13 @@ package edu.cnm.deepdive.paula.service
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Unit test suite verifying Paula's life-skills knowledge base guidance.
+ * Unit test suite verifying Paula's life-skills knowledge base guidance and video resolution.
  */
 class HowToKnowledgeBaseTest {
 
@@ -18,6 +20,8 @@ class HowToKnowledgeBaseTest {
         assertTrue(guide.steps.any { it.contains("fork", ignoreCase = true) })
         assertTrue(guide.steps.any { it.contains("knife", ignoreCase = true) })
         assertTrue(guide.searchKeywords.contains("set a table", ignoreCase = true))
+        assertTrue(guide.videoOptions.isNotEmpty())
+        assertEquals("U8ZCaB7XyJQ", guide.videoOptions.first().videoId)
     }
 
     @Test
@@ -25,6 +29,7 @@ class HowToKnowledgeBaseTest {
         val guide = HowToKnowledgeBase.resolveGuide("Fold clean laundry")
         assertEquals("Folding Laundry Neatly", guide.choreTitle)
         assertTrue(guide.steps.any { it.contains("fold", ignoreCase = true) })
+        assertTrue(guide.videoOptions.isNotEmpty())
     }
 
     @Test
@@ -33,5 +38,24 @@ class HowToKnowledgeBaseTest {
         assertEquals("Fix bicycle pedal", guide.choreTitle)
         assertFalse(guide.steps.isEmpty())
         assertTrue(guide.searchKeywords.contains("Fix bicycle pedal", ignoreCase = true))
+    }
+
+    @Test
+    fun extractVideoId_parsesStandardAndShortUrls() {
+        assertEquals("U8ZCaB7XyJQ", HowToKnowledgeBase.extractVideoId("https://www.youtube.com/watch?v=U8ZCaB7XyJQ"))
+        assertEquals("U8ZCaB7XyJQ", HowToKnowledgeBase.extractVideoId("https://youtu.be/U8ZCaB7XyJQ"))
+        assertEquals("U8ZCaB7XyJQ", HowToKnowledgeBase.extractVideoId("https://www.youtube.com/embed/U8ZCaB7XyJQ"))
+        assertEquals("U8ZCaB7XyJQ", HowToKnowledgeBase.extractVideoId("U8ZCaB7XyJQ"))
+        assertNull(HowToKnowledgeBase.extractVideoId(null))
+        assertNull(HowToKnowledgeBase.extractVideoId("invalid-url-string"))
+    }
+
+    @Test
+    fun resolveGuide_withCustomUrl_prependsCustomOption() {
+        val customLink = "https://youtu.be/dQw4w9WgXcQ"
+        val guide = HowToKnowledgeBase.resolveGuide("Custom chore", customUrl = customLink)
+        assertFalse(guide.videoOptions.isEmpty())
+        assertEquals("dQw4w9WgXcQ", guide.videoOptions.first().videoId)
+        assertEquals("Your Linked Video", guide.videoOptions.first().label)
     }
 }

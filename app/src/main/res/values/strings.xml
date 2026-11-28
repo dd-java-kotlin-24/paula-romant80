@@ -94,6 +94,10 @@
     <string name="how_to_guide_badge">PAULA\'S LIFE-SKILLS GUIDE</string>
     <string name="how_to_steps_header">Step-by-Step Instructions</string>
     <string name="action_watch_youtube">Watch Video on YouTube</string>
+    <string name="action_watch_video">Watch Video Tutorial</string>
+    <string name="action_hide_video">Hide Video</string>
+    <string name="action_open_external_youtube">Need more? Open in YouTube app</string>
+    <string name="video_distraction_free_badge">DISTRACTION-FREE TUTORIAL</string>
     <string name="action_got_it">Got It!</string>
     <string name="hint_tutorial_url">YouTube Tutorial Video Link (optional)</string>
     <string name="error_youtube_launch">Unable to open YouTube video</string>

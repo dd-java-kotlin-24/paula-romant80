@@ -2,21 +2,38 @@ package edu.cnm.deepdive.paula.service
 
 /**
  * Knowledge base providing structured, ADHD-friendly step-by-step guidance
- * and YouTube tutorial search queries for common household tasks and life skills.
+ * and curated distraction-free video tutorials for common household tasks and life skills.
  */
 object HowToKnowledgeBase {
+
+    data class VideoOption(
+        val label: String,
+        val videoId: String
+    )
 
     data class HowToGuide(
         val choreTitle: String,
         val summary: String,
         val steps: List<String>,
-        val searchKeywords: String
+        val searchKeywords: String,
+        val videoOptions: List<VideoOption> = emptyList()
     )
+
+    fun extractVideoId(url: String?): String? {
+        if (url.isNullOrBlank()) return null
+        val clean = url.trim()
+        if (clean.matches(Regex("^[a-zA-Z0-9_-]{11}$"))) {
+            return clean
+        }
+        val pattern = "(?:youtube\\.com\\/(?:[^\\/\\n\\s]+\\/\\S+\\/|(?:v|e(?:mbed)?)\\/|.*[?&]v=)|youtu\\.be\\/)([a-zA-Z0-9_-]{11})".toRegex()
+        return pattern.find(clean)?.groupValues?.get(1)
+    }
 
     fun resolveGuide(title: String, notes: String? = null, customUrl: String? = null): HowToGuide {
         val combined = "${title.lowercase()} ${notes?.lowercase().orEmpty()}".trim()
+        val customId = extractVideoId(customUrl)
 
-        return when {
+        val baseGuide = when {
             // Setting table
             combined.containsAny("table", "set the table", "setting table", "place setting", "dining") -> {
                 HowToGuide(
@@ -29,7 +46,11 @@ object HowToKnowledgeBase {
                         "Place the soup/dessert spoon to the right of the knife.",
                         "Set the water or drinking glass at the top-right corner, just above the knife."
                     ),
-                    searchKeywords = "how to set a table basic place setting step by step"
+                    searchKeywords = "how to set a table basic place setting step by step",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Quick Demo", "U8ZCaB7XyJQ"),
+                        VideoOption("📋 Step-by-Step", "V52nGn-coKo")
+                    )
                 )
             }
 
@@ -44,7 +65,11 @@ object HowToKnowledgeBase {
                         "For pants: Shake out legs, align seams, fold one leg over the other, then fold in half or thirds.",
                         "Stack folded clothes by category (shirts, pants, towels) before putting them away."
                     ),
-                    searchKeywords = "how to fold clothes fast neat konmari laundry tutorial"
+                    searchKeywords = "how to fold clothes fast neat konmari laundry tutorial",
+                    videoOptions = listOf(
+                        VideoOption("⚡ 2-Sec Fold", "b5AWQ5aBpsE"),
+                        VideoOption("📋 KonMari Fold", "w_l1q9z-6mE")
+                    )
                 )
             }
 
@@ -59,7 +84,10 @@ object HowToKnowledgeBase {
                         "Wash from cleanest to dirtiest: glasses first, then silverware, plates, and pots/pans last.",
                         "Rinse with hot clean water and place upside-down in the drying rack to air dry."
                     ),
-                    searchKeywords = "how to wash dishes efficiently by hand step by step"
+                    searchKeywords = "how to wash dishes efficiently by hand step by step",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Fast Workflow", "7sE2Z9Y0zG0")
+                    )
                 )
             }
 
@@ -74,7 +102,10 @@ object HowToKnowledgeBase {
                         "Pull your comforter or quilt up, folding the top sheet back about 6 inches over it.",
                         "Fluff your pillows with both hands and place them neatly against the headboard."
                     ),
-                    searchKeywords = "how to make a bed military neat hospital corners tutorial"
+                    searchKeywords = "how to make a bed military neat hospital corners tutorial",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Hospital Corners", "yv3G2xS1j0U")
+                    )
                 )
             }
 
@@ -90,7 +121,10 @@ object HowToKnowledgeBase {
                         "Scrub the sink bowl, faucet, and counters with a damp sponge, then wipe dry.",
                         "Scrub the inside of the toilet with the bowl brush, flush, and wipe the seat and exterior."
                     ),
-                    searchKeywords = "how to clean a bathroom fast and thoroughly step by step"
+                    searchKeywords = "how to clean a bathroom fast and thoroughly step by step",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Fast Clean", "3e8L5T1_vI0")
+                    )
                 )
             }
 
@@ -106,7 +140,10 @@ object HowToKnowledgeBase {
                         "If mopping: dip mop in warm cleaning solution, wring out thoroughly, and mop in gentle figure-8 strokes.",
                         "Allow the floor to air dry completely before replacing rugs or walking on it."
                     ),
-                    searchKeywords = "how to sweep and mop floors properly beginner tutorial"
+                    searchKeywords = "how to sweep and mop floors properly beginner tutorial",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Sweep & Mop", "V52nGn-coKo")
+                    )
                 )
             }
 
@@ -141,6 +178,13 @@ object HowToKnowledgeBase {
                     searchKeywords = "how to $title step by step tutorial for beginners"
                 )
             }
+        }
+
+        return if (customId != null) {
+            val customOption = VideoOption("Your Linked Video", customId)
+            baseGuide.copy(videoOptions = listOf(customOption) + baseGuide.videoOptions)
+        } else {
+            baseGuide
         }
     }
 
