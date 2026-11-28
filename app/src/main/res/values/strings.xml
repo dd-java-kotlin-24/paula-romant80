@@ -49,8 +49,6 @@
     <string name="pref_category_voice">Voice &amp; Companion</string>
     <string name="pref_voice_title">Voice Affirmations</string>
     <string name="pref_voice_summary">Play Paula\'s spoken affirmations and audio guidance</string>
-    <string name="pref_captions_title">Speech Captions</string>
-    <string name="pref_captions_summary">Show on-screen text captions when Paula speaks</string>
     <string name="pref_outfit_title">Paula\'s Outfit</string>
     <string name="pref_outfit_summary">Customize Paula\'s companion wardrobe</string>
 

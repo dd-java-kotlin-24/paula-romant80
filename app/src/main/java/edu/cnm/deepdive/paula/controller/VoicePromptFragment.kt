@@ -95,10 +95,7 @@ class VoicePromptFragment : Fragment() {
             else -> R.drawable.paula_avatar_purple_hoodie
         }
         binding.avatarImage.setImageResource(outfitDrawable)
-
-        // Captions visibility preference
-        val captionsEnabled = sharedPreferences.getBoolean("captions_enabled", true)
-        binding.textSpeechBubble.isVisible = captionsEnabled
+        binding.textSpeechBubble.isVisible = true
     }
 
     private fun setupListeners() {

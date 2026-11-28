@@ -24,12 +24,6 @@
             app:summary="@string/pref_daily_welcome_summary"
             app:defaultValue="true" />
 
-        <SwitchPreferenceCompat
-            app:key="captions_enabled"
-            app:title="@string/pref_captions_title"
-            app:summary="@string/pref_captions_summary"
-            app:defaultValue="true" />
-
         <ListPreference
             app:key="avatar_outfit"
             app:title="@string/pref_outfit_title"
