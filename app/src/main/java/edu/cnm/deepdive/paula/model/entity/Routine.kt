@@ -75,5 +75,8 @@ data class Routine(
     val lastCompletedDate: LocalDate? = null,
 
     @ColumnInfo(name = "photo_uri")
-    val photoUri: String? = null
+    val photoUri: String? = null,
+
+    @ColumnInfo(name = "tutorial_url")
+    val tutorialUrl: String? = null
 )

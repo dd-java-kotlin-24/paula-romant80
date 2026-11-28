@@ -133,6 +133,19 @@ class RoutineFragment : Fragment() {
                 if (!wasDoneToday) {
                     CelebrationManager.celebrateRoutineStreak(this@RoutineFragment, routine, routineAdapter.currentList)
                 }
+            },
+            onHowToClick = { routine ->
+                if (!parentFragmentManager.isStateSaved) {
+                    val sheet = HowToBottomSheetFragment.newInstance(
+                        title = routine.name,
+                        notes = routine.description,
+                        tutorialUrl = routine.tutorialUrl
+                    )
+                    sheet.onTutorialUrlLinked = { newUrl ->
+                        routineViewModel.save(routine.copy(tutorialUrl = newUrl))
+                    }
+                    sheet.show(parentFragmentManager, HowToBottomSheetFragment.TAG)
+                }
             }
         )
         binding.routinesRecyclerView.adapter = routineAdapter
@@ -282,6 +295,7 @@ class RoutineFragment : Fragment() {
         dialogBinding.headerTitle.text = existing?.name ?: getString(R.string.dialog_new_routine_title)
         dialogBinding.nameInput.setText(existing?.name.orEmpty())
         dialogBinding.descriptionInput.setText(existing?.description.orEmpty())
+        dialogBinding.tutorialUrlInput.setText(existing?.tutorialUrl.orEmpty())
 
         val dayChips = listOf(
             dialogBinding.chipDayMon to "Mon",
@@ -418,19 +432,22 @@ class RoutineFragment : Fragment() {
                 else -> "DAILY"
             }
             val userId = userViewModel.currentUser.value?.id ?: 1L
+            val tutorialUrl = dialogBinding.tutorialUrlInput.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
             val routineToSave = existing?.copy(
                 name = name,
                 description = description,
                 frequency = frequency,
                 reminderTime = selectedTime,
-                photoUri = activeDialogPhotoUri?.toString()
+                photoUri = activeDialogPhotoUri?.toString(),
+                tutorialUrl = tutorialUrl
             ) ?: Routine(
                 userId = userId,
                 name = name,
                 description = description,
                 frequency = frequency,
                 reminderTime = selectedTime,
-                photoUri = activeDialogPhotoUri?.toString()
+                photoUri = activeDialogPhotoUri?.toString(),
+                tutorialUrl = tutorialUrl
             )
             val appContext = context.applicationContext
             routineViewModel.save(routineToSave) { saved ->

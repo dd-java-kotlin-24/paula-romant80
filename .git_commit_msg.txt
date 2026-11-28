@@ -1,9 +1,8 @@
-Implement Option 2 Pure Tutorial Vault for custom tasks with zero fake steps
+Add YouTube tutorial support and How-To guides to Routines
 
-- Drop generic motivational step-by-step instructions for unmapped custom tasks
-- Repurpose custom task How-To sheet as PAULA'S TUTORIAL VAULT
-- Prominently feature 1-tap Search Tutorial on YouTube intent button
-- Add clear/unlink support in Link Video Tutorial dialog with instant Room DB persistence
-- Autoplay linked tutorial video immediately when viewing custom task vault
-- Preserve comprehensive, vetted step-by-step guides for core curated showcase chores
-- Update unit tests in HowToKnowledgeBaseTest to assert 0 fake steps on custom tasks (100% pass)
+- Add tutorial_url column to Routine entity and bump PaulaDatabase to version 2
+- Add How-To chip to item_routine_card layout matching task card styling
+- Wire onHowToClick callback through RoutineAdapter to launch HowToBottomSheetFragment
+- Add optional YouTube tutorial URL input field to dialog_routine_edit layout
+- Support persistent video link pinning and unlinking directly from Routine How-To sheet
+- Verify live on emulator-5554 with core and custom routines (100% unit tests pass)

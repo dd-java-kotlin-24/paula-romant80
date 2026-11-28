@@ -31,7 +31,8 @@ import java.time.LocalDate
  */
 class RoutineAdapter(
     private val onRoutineClick: (Routine) -> Unit,
-    private val onCheckInClick: (Routine) -> Unit
+    private val onCheckInClick: (Routine) -> Unit,
+    private val onHowToClick: (Routine) -> Unit
 ) : ListAdapter<Routine, RoutineAdapter.RoutineViewHolder>(RoutineDiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RoutineViewHolder {
@@ -111,6 +112,9 @@ class RoutineAdapter(
             }
             binding.checkInButton.setOnClickListener {
                 onCheckInClick(routine)
+            }
+            binding.howToChip.setOnClickListener {
+                onHowToClick(routine)
             }
         }
     }
