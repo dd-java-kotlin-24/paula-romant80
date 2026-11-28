@@ -64,7 +64,7 @@
 
     <!-- Task List & Card Strings -->
     <string name="filter_all">All</string>
-    <string name="filter_pending">Pending</string>
+    <string name="filter_pending">Active To-Do</string>
     <string name="filter_completed">Completed</string>
     <string name="empty_tasks_title">All caught up!</string>
     <string name="empty_tasks_subtitle">No tasks in this view. Tap + to create one.</string>
