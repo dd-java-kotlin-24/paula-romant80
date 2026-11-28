@@ -71,4 +71,10 @@ class TaskRepository @Inject constructor(
     suspend fun remove(task: Task): Int =
         taskDao.delete(task)
 
+    suspend fun removeAll(tasks: List<Task>): Int =
+        taskDao.delete(tasks)
+
+    suspend fun restoreAll(tasks: List<Task>): List<Long> =
+        taskDao.insert(tasks)
+
 }

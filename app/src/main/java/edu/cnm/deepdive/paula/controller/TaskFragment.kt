@@ -33,6 +33,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.paula.R
@@ -61,8 +62,8 @@ class TaskFragment : Fragment() {
     private lateinit var taskAdapter: TaskAdapter
     private var allTasks: List<Task> = emptyList()
 
-    private enum class Filter { ALL, PENDING, COMPLETED }
-    private var currentFilter: Filter = Filter.ALL
+    private enum class Filter { PENDING, COMPLETED }
+    private var currentFilter: Filter = Filter.PENDING
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -92,7 +93,7 @@ class TaskFragment : Fragment() {
             onTaskChecked = { task, isChecked ->
                 taskViewModel.toggleComplete(task)
                 if (isChecked) {
-                    CelebrationManager.celebrateTaskCompletion(this@TaskFragment, task, taskAdapter.currentList)
+                    CelebrationManager.celebrateTaskCompletion(this@TaskFragment, task, allTasks)
                 }
             }
         )
@@ -122,7 +123,7 @@ class TaskFragment : Fragment() {
                     taskViewModel.toggleComplete(task)
                     taskAdapter.notifyItemChanged(position)
                     if (willBeCompleted) {
-                        CelebrationManager.celebrateTaskCompletion(this@TaskFragment, task, taskAdapter.currentList)
+                        CelebrationManager.celebrateTaskCompletion(this@TaskFragment, task, allTasks)
                     }
                     val messageRes = if (willBeCompleted) {
                         R.string.snackbar_task_completed
@@ -209,12 +210,34 @@ class TaskFragment : Fragment() {
 
     private fun setupFilters() {
         binding.filterChipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
-            currentFilter = when {
-                checkedIds.contains(R.id.chip_pending) -> Filter.PENDING
-                checkedIds.contains(R.id.chip_completed) -> Filter.COMPLETED
-                else -> Filter.ALL
+            currentFilter = if (checkedIds.contains(R.id.chip_completed)) {
+                Filter.COMPLETED
+            } else {
+                Filter.PENDING
             }
             applyFilter()
+        }
+
+        binding.btnClearCompleted.setOnClickListener {
+            val completedTasks = allTasks.filter { it.isCompleted }
+            if (completedTasks.isEmpty()) return@setOnClickListener
+
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.dialog_clear_completed_title)
+                .setMessage(getString(R.string.dialog_clear_completed_message, completedTasks.size))
+                .setPositiveButton(R.string.action_clear) { _, _ ->
+                    taskViewModel.removeAll(completedTasks) {
+                        Snackbar.make(
+                            binding.root,
+                            getString(R.string.snackbar_tasks_cleared, completedTasks.size),
+                            Snackbar.LENGTH_LONG
+                        ).setAction(R.string.action_undo) {
+                            taskViewModel.restoreAll(completedTasks)
+                        }.show()
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
         }
     }
 
@@ -254,12 +277,13 @@ class TaskFragment : Fragment() {
 
     private fun applyFilter() {
         val filtered = when (currentFilter) {
-            Filter.ALL -> allTasks
             Filter.PENDING -> allTasks.filter { !it.isCompleted }
             Filter.COMPLETED -> allTasks.filter { it.isCompleted }
         }
         taskAdapter.submitList(filtered)
         binding.emptyStateContainer.isVisible = filtered.isEmpty()
+        val completedCount = allTasks.count { it.isCompleted }
+        binding.btnClearCompleted.isVisible = (currentFilter == Filter.COMPLETED && completedCount > 0)
     }
 
     override fun onStop() {

@@ -24,6 +24,12 @@ interface TaskDao {
     @Delete
     suspend fun delete(task: Task): Int
 
+    @Delete
+    suspend fun delete(tasks: List<Task>): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(tasks: List<Task>): List<Long>
+
     @Query("SELECT * FROM task ORDER BY is_completed ASC, due_date ASC, priority DESC")
     fun selectAll(): Flow<List<Task>>
 

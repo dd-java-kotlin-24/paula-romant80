@@ -121,6 +121,27 @@ class TaskViewModel @Inject constructor(
         }
     }
 
+    fun removeAll(tasks: List<Task>, onComplete: (() -> Unit)? = null) {
+        viewModelScope.launch {
+            try {
+                taskRepository.removeAll(tasks)
+                onComplete?.invoke()
+            } catch (e: Throwable) {
+                _throwable.postValue(e)
+            }
+        }
+    }
+
+    fun restoreAll(tasks: List<Task>) {
+        viewModelScope.launch {
+            try {
+                taskRepository.restoreAll(tasks)
+            } catch (e: Throwable) {
+                _throwable.postValue(e)
+            }
+        }
+    }
+
     fun createCategory(name: String, onCreated: (Category) -> Unit) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return

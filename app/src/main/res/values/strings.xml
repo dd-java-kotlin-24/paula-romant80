@@ -99,6 +99,11 @@
     <string name="snackbar_task_completed">Task marked as completed</string>
     <string name="snackbar_task_pending">Task marked as incomplete</string>
     <string name="snackbar_task_deleted">Task deleted</string>
+    <string name="action_clear_all">Clear All</string>
+    <string name="action_clear">Clear</string>
+    <string name="snackbar_tasks_cleared">%1$d completed tasks cleared</string>
+    <string name="dialog_clear_completed_title">Clear Completed Tasks</string>
+    <string name="dialog_clear_completed_message">Are you sure you want to remove all %1$d completed tasks? This can be undone from the snackbar.</string>
     <string name="snackbar_routine_checked">Routine checked in for today</string>
     <string name="snackbar_routine_unchecked">Routine check-in undone</string>
     <string name="dialog_delete_task_title">Delete Task</string>
