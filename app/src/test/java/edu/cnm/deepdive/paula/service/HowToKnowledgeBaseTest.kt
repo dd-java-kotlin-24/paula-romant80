@@ -34,6 +34,30 @@ class HowToKnowledgeBaseTest {
     }
 
     @Test
+    fun resolveGuide_walkTheDog_returnsDedicatedDogWalkingStepsAndVideo() {
+        val guide = HowToKnowledgeBase.resolveGuide("Walking the dog")
+        assertEquals("Walking the Dog", guide.choreTitle)
+        assertTrue(guide.steps.any { it.contains("leash", ignoreCase = true) })
+        assertTrue(guide.steps.any { it.contains("waste bags", ignoreCase = true) })
+        assertFalse(guide.videoOptions.isEmpty())
+        assertEquals("pgw7vhXWik0", guide.videoOptions.first().videoId)
+    }
+
+    @Test
+    fun resolveGuide_walkTheDogTypo_returnsDedicatedDogWalking() {
+        val guide = HowToKnowledgeBase.resolveGuide("Waling the Dog")
+        assertEquals("Walking the Dog", guide.choreTitle)
+        assertTrue(guide.steps.any { it.contains("leash", ignoreCase = true) })
+    }
+
+    @Test
+    fun resolveGuide_petCareFeeding_returnsFeedingSteps() {
+        val guide = HowToKnowledgeBase.resolveGuide("Feed the cat and scoop litter")
+        assertEquals("Pet Care & Feeding", guide.choreTitle)
+        assertTrue(guide.steps.any { it.contains("litter", ignoreCase = true) })
+    }
+
+    @Test
     fun resolveGuide_foldLaundry_returnsFoldingSteps() {
         val guide = HowToKnowledgeBase.resolveGuide("Fold clean laundry")
         assertEquals("Folding Laundry Neatly", guide.choreTitle)

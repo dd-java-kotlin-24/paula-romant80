@@ -102,6 +102,7 @@
     <string name="dialog_link_video_message">Paste a YouTube link (e.g. https://youtu.be/...) to play it inside Paula with zero distractions.</string>
     <string name="toast_video_linked">Video linked! In-app player is now ready.</string>
     <string name="action_hide_video">Hide Video</string>
+    <string name="action_open_active_video_in_app">Watch in YouTube app</string>
     <string name="action_open_external_youtube">Need more? Open in YouTube app</string>
     <string name="video_distraction_free_badge">DISTRACTION-FREE TUTORIAL</string>
     <string name="action_got_it">Got It!</string>

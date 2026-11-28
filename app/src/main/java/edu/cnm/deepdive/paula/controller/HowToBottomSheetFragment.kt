@@ -150,6 +150,13 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
                 binding.btnWatchYoutube.isVisible = true
             }
 
+            // Launch active video in native YouTube app
+            binding.btnPlayerOpenApp.setOnClickListener {
+                activeVideoId?.let { id ->
+                    launchExternalSpecificVideo(id)
+                }
+            }
+
             // Secondary escape hatch to launch external YouTube app
             binding.btnOpenExternalYoutube.setOnClickListener {
                 launchExternalYouTube(guide.searchKeywords, currentCustomUrl)
@@ -280,6 +287,24 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
 
         val webIntent = Intent(Intent.ACTION_VIEW, targetUri)
 
+        try {
+            startActivity(appIntent)
+        } catch (_: ActivityNotFoundException) {
+            try {
+                startActivity(webIntent)
+            } catch (_: Exception) {
+                Toast.makeText(requireContext(), R.string.error_youtube_launch, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun launchExternalSpecificVideo(videoId: String) {
+        val appUri = Uri.parse("vnd.youtube:$videoId")
+        val webUri = Uri.parse("https://www.youtube.com/watch?v=$videoId")
+        val appIntent = Intent(Intent.ACTION_VIEW, appUri).apply {
+            setPackage("com.google.android.youtube")
+        }
+        val webIntent = Intent(Intent.ACTION_VIEW, webUri)
         try {
             startActivity(appIntent)
         } catch (_: ActivityNotFoundException) {

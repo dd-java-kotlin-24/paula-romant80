@@ -54,6 +54,26 @@ object HowToKnowledgeBase {
                 )
             }
 
+            // Dedicated: Walking the Dog (outdoor exercise, leash, waste bags)
+            combined.containsAny("walk dog", "walking dog", "walking the dog", "walk the dog", "dog walk", "waling the dog", "waling dog", "walk puppy", "dog walking") -> {
+                HowToGuide(
+                    choreTitle = "Walking the Dog",
+                    summary = "Daily walks give your dog essential physical exercise, calming sensory enrichment, and a healthy routine.",
+                    steps = listOf(
+                        "Clip on leash or harness securely; double-check that collar and ID tags are on.",
+                        "Pack essentials: dog waste bags, a pocket of training treats, house keys, and phone.",
+                        "Check pavement temperature with the back of your hand (if too hot for 7 seconds, walk on grass).",
+                        "Maintain a relaxed, loose leash; let your dog sniff grass and poles for mental enrichment.",
+                        "Clean up waste immediately with bags and dispose in outdoor garbage cans.",
+                        "Wipe paws at the door upon return, give praise, and offer a bowl of cool, clean water."
+                    ),
+                    searchKeywords = "how to walk a dog on a leash training tips for beginners",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Leash Walking Tips", "pgw7vhXWik0")
+                    )
+                )
+            }
+
             // Public Transit & School Bus
             combined.containsAny("bus", "transit", "train", "subway", "commute", "ride the bus", "take the bus", "school bus", "metro", "catch the bus") -> {
                 HowToGuide(
@@ -89,7 +109,26 @@ object HowToKnowledgeBase {
                     ),
                     searchKeywords = "basic cooking skills for beginners easy step by step",
                     videoOptions = listOf(
-                        VideoOption("⚡ Basic Cooking", "7sE2Z9Y0zG0")
+                        VideoOption("⚡ Knife & Prep Basics", "dCGS067s0zo")
+                    )
+                )
+            }
+
+            // School & Homework & Studying
+            combined.containsAny("school", "homework", "study", "studying", "class", "backpack", "pack bag", "exam", "test", "assignment", "project") -> {
+                HowToGuide(
+                    choreTitle = "School & Homework Focus",
+                    summary = "Breaking school assignments into short, focused sprints prevents burnout and keeps you on top of deadlines.",
+                    steps = listOf(
+                        "Check your student portal or planner to list today's exact assignments.",
+                        "Pack your backpack the night before: notebooks, laptop, charger, pens, and homework folders.",
+                        "Set a 25-minute timer (Pomodoro technique) and silence phone notifications.",
+                        "Tackle the hardest or most urgent assignment first while your energy is fresh.",
+                        "Take a 5-minute break to stretch and drink water after each completed focus block."
+                    ),
+                    searchKeywords = "how to focus on homework ADHD study tips pomodoro",
+                    videoOptions = listOf(
+                        VideoOption("⚡ Study Focus", "V52nGn-coKo")
                     )
                 )
             }
@@ -105,33 +144,30 @@ object HowToKnowledgeBase {
                         "Take scheduled daily vitamins or medications with a full glass of water.",
                         "Apply deodorant and dress in fresh, comfortable clothes suited for the day's weather."
                     ),
-                    searchKeywords = "daily personal hygiene routine habits step by step",
-                    videoOptions = listOf(
-                        VideoOption("⚡ Daily Hygiene", "3e8L5T1_vI0")
-                    )
+                    searchKeywords = "daily personal hygiene routine habits step by step"
                 )
             }
 
-            // Pet Care & Walking
-            combined.containsAny("dog", "cat", "pet", "walk dog", "feed dog", "feed cat", "litter", "vet", "puppy", "kitten") -> {
+            // Pet Care & Feeding (Indoor care / bowls / litter)
+            combined.containsAny("pet", "feed dog", "feed cat", "litter", "litter box", "clean cage", "aquarium", "fish", "puppy food", "cat food") -> {
                 HowToGuide(
                     choreTitle = "Pet Care & Feeding",
-                    summary = "Pets thrive on consistent schedules, and caring for them builds rewarding daily rhythm.",
+                    summary = "Pets thrive on consistent schedules, and caring for them builds rewarding daily momentum.",
                     steps = listOf(
                         "Check and wash pet food and water bowls; refill with fresh, clean water.",
                         "Measure exact food portion according to their diet guidelines.",
-                        "For dogs: clip on the leash, grab waste bags, and head out for a 15–20 minute walk.",
-                        "For cats: scoop the litter box daily into a bag and dispose properly."
+                        "For cats: scoop the litter box daily into a bag and dispose properly.",
+                        "Seal pet food bag or bin tightly to preserve freshness and keep pests away."
                     ),
-                    searchKeywords = "how to care for pets daily routine dog walking feeding",
+                    searchKeywords = "how to care for pets daily routine feeding cleaning",
                     videoOptions = listOf(
-                        VideoOption("⚡ Pet Care Routine", "b5AWQ5aBpsE")
+                        VideoOption("⚡ Pet Care Tips", "pgw7vhXWik0")
                     )
                 )
             }
 
             // Fitness & Exercise
-            combined.containsAny("workout", "gym", "exercise", "run", "running", "stretch", "walk", "cardio", "lift", "weights") -> {
+            combined.containsAny("workout", "gym", "exercise", "run", "running", "stretch", "cardio", "lift", "weights") -> {
                 HowToGuide(
                     choreTitle = "Fitness & Workout Session",
                     summary = "Moving your body releases endorphins, sharpens focus, and clears mental fatigue.",
@@ -142,30 +178,7 @@ object HowToKnowledgeBase {
                         "Follow your planned workout routine with steady breathing and good form.",
                         "Cool down for 2 minutes and hydrate with plenty of water."
                     ),
-                    searchKeywords = "beginner workout routine easy step by step at home",
-                    videoOptions = listOf(
-                        VideoOption("⚡ Quick Workout", "yv3G2xS1j0U")
-                    )
-                )
-            }
-
-            // Setting table
-            combined.containsAny("table", "set the table", "setting table", "place setting", "dining") -> {
-                HowToGuide(
-                    choreTitle = "Setting the Table",
-                    summary = "A proper basic place setting makes any meal feel intentional and organized.",
-                    steps = listOf(
-                        "Place the dinner plate in the center of the placemat or seating area.",
-                        "Place the dinner fork on the left side of the plate (napkin underneath or to the left).",
-                        "Place the dinner knife on the right side of the plate, blade pointing inward toward the plate.",
-                        "Place the soup/dessert spoon to the right of the knife.",
-                        "Set the water or drinking glass at the top-right corner, just above the knife."
-                    ),
-                    searchKeywords = "how to set a table basic place setting step by step",
-                    videoOptions = listOf(
-                        VideoOption("⚡ Quick Demo", "U8ZCaB7XyJQ"),
-                        VideoOption("📋 Step-by-Step", "V52nGn-coKo")
-                    )
+                    searchKeywords = "beginner workout routine easy step by step at home"
                 )
             }
 
@@ -180,10 +193,9 @@ object HowToKnowledgeBase {
                         "For pants: Shake out legs, align seams, fold one leg over the other, then fold in half or thirds.",
                         "Stack folded clothes by category (shirts, pants, towels) before putting them away."
                     ),
-                    searchKeywords = "how to fold clothes fast neat konmari laundry tutorial",
+                    searchKeywords = "how to fold clothes fast neat laundry tutorial",
                     videoOptions = listOf(
-                        VideoOption("⚡ 2-Sec Fold", "b5AWQ5aBpsE"),
-                        VideoOption("📋 KonMari Fold", "w_l1q9z-6mE")
+                        VideoOption("⚡ 2-Sec Fold", "uz6rjbw0ZA0")
                     )
                 )
             }
@@ -201,7 +213,7 @@ object HowToKnowledgeBase {
                     ),
                     searchKeywords = "how to wash dishes efficiently by hand step by step",
                     videoOptions = listOf(
-                        VideoOption("⚡ Fast Workflow", "7sE2Z9Y0zG0")
+                        VideoOption("⚡ Hand Wash Routine", "qddGMCplL2o")
                     )
                 )
             }
@@ -219,7 +231,7 @@ object HowToKnowledgeBase {
                     ),
                     searchKeywords = "how to make a bed military neat hospital corners tutorial",
                     videoOptions = listOf(
-                        VideoOption("⚡ Hospital Corners", "yv3G2xS1j0U")
+                        VideoOption("⚡ Bed Making Guide", "mJIKB8D3650")
                     )
                 )
             }
@@ -238,7 +250,7 @@ object HowToKnowledgeBase {
                     ),
                     searchKeywords = "how to clean a bathroom fast and thoroughly step by step",
                     videoOptions = listOf(
-                        VideoOption("⚡ Fast Clean", "3e8L5T1_vI0")
+                        VideoOption("⚡ Fast Bathroom Clean", "YKpuELbeZQM")
                     )
                 )
             }
@@ -257,7 +269,7 @@ object HowToKnowledgeBase {
                     ),
                     searchKeywords = "how to sweep and mop floors properly beginner tutorial",
                     videoOptions = listOf(
-                        VideoOption("⚡ Sweep & Mop", "V52nGn-coKo")
+                        VideoOption("⚡ Clean Floors", "YKpuELbeZQM")
                     )
                 )
             }
@@ -285,7 +297,7 @@ object HowToKnowledgeBase {
                     choreTitle = capitalized,
                     summary = "Break \"$title\" into calm, manageable micro-actions with Paula's guidance.",
                     steps = listOf(
-                        "Clarify the finish line: What does 'done' look like for this specific task?",
+                        "Clarify the finish line: What does 'done' look like for this task?",
                         "Gather the essentials: Collect whatever tools, items, or information you need first.",
                         "Take the 2-minute starter action: Complete the very first micro-step to build momentum.",
                         "Stay focused on this single task until finished or until your timer rings.",

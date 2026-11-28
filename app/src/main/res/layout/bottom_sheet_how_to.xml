@@ -173,6 +173,20 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Watch this video in YouTube app shortcut -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_player_open_app"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:text="@string/action_open_active_video_in_app"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorPrimary"
+                    app:icon="@drawable/ic_ondemand_video"
+                    app:iconSize="16dp"
+                    app:iconPadding="6dp"
+                    android:layout_marginTop="6dp" />
+
             </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
