@@ -23,7 +23,6 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import edu.cnm.deepdive.paula.R
 import edu.cnm.deepdive.paula.databinding.BottomSheetHowToBinding
-import edu.cnm.deepdive.paula.databinding.ItemHowToStepBinding
 import edu.cnm.deepdive.paula.service.HowToKnowledgeBase
 
 /**
@@ -63,24 +62,8 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
         binding.howToChoreTitle.text = guide.choreTitle
         binding.howToSummary.text = guide.summary
 
-        // Configure Step-by-Step Instructions or Pure Tutorial Vault
-        if (guide.steps.isEmpty()) {
-            binding.howToCategoryLabel.setText(R.string.how_to_tutorial_vault_badge)
-            binding.howToStepsHeader.isVisible = false
-            binding.howToStepsContainer.isVisible = false
-        } else {
-            binding.howToCategoryLabel.setText(R.string.how_to_guide_badge)
-            binding.howToStepsHeader.isVisible = true
-            binding.howToStepsContainer.isVisible = true
-            binding.howToStepsContainer.removeAllViews()
-            val inflater = LayoutInflater.from(requireContext())
-            guide.steps.forEachIndexed { index, stepText ->
-                val stepBinding = ItemHowToStepBinding.inflate(inflater, binding.howToStepsContainer, false)
-                stepBinding.stepNumber.text = (index + 1).toString()
-                stepBinding.stepText.text = stepText
-                binding.howToStepsContainer.addView(stepBinding.root)
-            }
-        }
+        // Always display as Pure Tutorial Vault (zero step-by-step instructions)
+        binding.howToCategoryLabel.setText(R.string.how_to_tutorial_vault_badge)
 
         setupVideoPlayer(taskTitle, taskNotes)
 
@@ -124,16 +107,10 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
             binding.howToVideoStatus.isVisible = false
             binding.btnOpenExternalYoutube.isVisible = true
 
-            // For custom tasks with a linked video, launch the distraction-free player immediately
-            if (guide.steps.isEmpty()) {
-                binding.btnWatchYoutube.isVisible = false
-                binding.cardVideoPlayer.isVisible = true
-                playVideo(videoOptions.first().videoId)
-            } else {
-                binding.btnWatchYoutube.isVisible = true
-                binding.btnWatchYoutube.setText(R.string.action_watch_video)
-                binding.cardVideoPlayer.isVisible = false
-            }
+            // Launch the distraction-free player immediately
+            binding.btnWatchYoutube.isVisible = false
+            binding.cardVideoPlayer.isVisible = true
+            playVideo(videoOptions.first().videoId)
 
             // Populate alternative chips if more than 1 option exists
             binding.chipGroupVideoOptions.removeAllViews()

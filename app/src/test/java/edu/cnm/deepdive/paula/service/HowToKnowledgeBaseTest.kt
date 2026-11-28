@@ -12,33 +12,29 @@ import org.junit.jupiter.api.Test
 class HowToKnowledgeBaseTest {
 
     @Test
-    fun resolveGuide_setTheTable_returnsTableSettingSteps() {
+    fun resolveGuide_setTheTable_returnsPureVaultWithVideo() {
         val guide = HowToKnowledgeBase.resolveGuide("Set the table for dinner")
         assertEquals("Setting the Table", guide.choreTitle)
-        assertTrue(guide.steps.size >= 4)
-        assertTrue(guide.steps.any { it.contains("fork", ignoreCase = true) })
-        assertTrue(guide.steps.any { it.contains("knife", ignoreCase = true) })
+        assertTrue(guide.steps.isEmpty(), "Step-by-step instructions must be empty in Pure Tutorial Vault")
         assertTrue(guide.searchKeywords.contains("set a table", ignoreCase = true))
         assertTrue(guide.videoOptions.isNotEmpty())
         assertEquals("U8ZCaB7XyJQ", guide.videoOptions.first().videoId)
     }
 
     @Test
-    fun resolveGuide_takeBusToSchool_returnsPublicTransitStepsAndVideo() {
+    fun resolveGuide_takeBusToSchool_returnsPublicTransitVideo() {
         val guide = HowToKnowledgeBase.resolveGuide("Take the bus to school")
         assertEquals("Taking Public Transit & School Bus", guide.choreTitle)
-        assertTrue(guide.steps.any { it.contains("bus", ignoreCase = true) })
-        assertTrue(guide.steps.any { it.contains("pass", ignoreCase = true) })
+        assertTrue(guide.steps.isEmpty())
         assertFalse(guide.videoOptions.isEmpty())
         assertEquals("JpMvH2UerNg", guide.videoOptions.first().videoId)
     }
 
     @Test
-    fun resolveGuide_walkTheDog_returnsDedicatedDogWalkingStepsAndVideo() {
+    fun resolveGuide_walkTheDog_returnsDedicatedDogWalkingVideo() {
         val guide = HowToKnowledgeBase.resolveGuide("Walking the dog")
         assertEquals("Walking the Dog", guide.choreTitle)
-        assertTrue(guide.steps.any { it.contains("leash", ignoreCase = true) })
-        assertTrue(guide.steps.any { it.contains("waste bags", ignoreCase = true) })
+        assertTrue(guide.steps.isEmpty())
         assertFalse(guide.videoOptions.isEmpty())
         assertEquals("pgw7vhXWik0", guide.videoOptions.first().videoId)
     }
@@ -47,21 +43,22 @@ class HowToKnowledgeBaseTest {
     fun resolveGuide_walkTheDogTypo_returnsDedicatedDogWalking() {
         val guide = HowToKnowledgeBase.resolveGuide("Waling the Dog")
         assertEquals("Walking the Dog", guide.choreTitle)
-        assertTrue(guide.steps.any { it.contains("leash", ignoreCase = true) })
+        assertTrue(guide.steps.isEmpty())
     }
 
     @Test
-    fun resolveGuide_petCareFeeding_returnsFeedingSteps() {
+    fun resolveGuide_petCareFeeding_returnsPetCare() {
         val guide = HowToKnowledgeBase.resolveGuide("Feed the cat and scoop litter")
         assertEquals("Pet Care & Feeding", guide.choreTitle)
-        assertTrue(guide.steps.any { it.contains("litter", ignoreCase = true) })
+        assertTrue(guide.steps.isEmpty())
+        assertTrue(guide.videoOptions.isNotEmpty())
     }
 
     @Test
-    fun resolveGuide_foldLaundry_returnsFoldingSteps() {
+    fun resolveGuide_foldLaundry_returnsFoldingVideo() {
         val guide = HowToKnowledgeBase.resolveGuide("Fold clean laundry")
         assertEquals("Folding Laundry Neatly", guide.choreTitle)
-        assertTrue(guide.steps.any { it.contains("fold", ignoreCase = true) })
+        assertTrue(guide.steps.isEmpty())
         assertTrue(guide.videoOptions.isNotEmpty())
     }
 

@@ -84,25 +84,6 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Steps Section Title -->
-        <TextView
-            android:id="@+id/how_to_steps_header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/how_to_steps_header"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
-            android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Dynamic Step Container -->
-        <LinearLayout
-            android:id="@+id/how_to_steps_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="20dp" />
-
         <!-- In-App Distraction-Free Video Player Card -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_video_player"
