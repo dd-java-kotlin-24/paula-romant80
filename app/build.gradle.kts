@@ -192,7 +192,7 @@ dependencies {
 }
 
 roomDdl {
-    source.set(project.file("$projectDir/schemas/edu.cnm.deepdive.paula.service.PaulaDatabase/1.json"))
+    source.set(project.file("$projectDir/schemas/edu.cnm.deepdive.paula.service.PaulaDatabase/2.json"))
     destination.set(project.file("$projectDir/../docs/sql/ddl.sql"))
 }
 

@@ -75,8 +75,8 @@ The app streamlines everyday responsibilities by combining customizable to-do li
 Because P.A.U.L.A. is an offline-first, multi-user application, all data is stored locally on the device using **Google Room ORM and SQLite** structured in strict **Third Normal Form (3NF)**:
 
 * **User Profiles (`user_profile`):** Stores user account primary keys (`user_id`), unique authentication tokens/OAuth keys (`oauth_key`), display names, and creation timestamps to partition all application data per user.
-* **Task Items (`task`):** Stores user-scoped task titles, descriptions, due dates, priority levels (1–3), category tags, completion status, completion timestamps, local photo URIs, and tutorial links (`user_id` FK).
-* **Daily Routines & Habits (`routine`):** Tracks user-scoped recurring habit checklists (such as making the bed and folding blankets), frequencies (Daily/Weekly), reminder times, and active/best streak counts (`user_id` FK).
+* **Task Items (`task`):** Stores user-scoped task titles, descriptions, due dates, priority levels (1–3), category tags, completion status, completion timestamps, local photo URIs, and pinned YouTube tutorial links (`user_id` FK).
+* **Daily Routines & Habits (`routine`):** Tracks user-scoped recurring habit checklists (such as making the bed and folding blankets), frequencies (Daily, Weekdays, Weekends, Custom Days), reminder times, active/best streak counts, optional proof photo URIs, and pinned YouTube tutorial links (`user_id` FK).
 * **Routine Completion Logs (`routine_log`):** Stores historical audit records (completion date, exact epoch timestamp, notes, photo attachments) linked to parent routines (`routine_id` FK) with duplicate-prevention constraints to power streak calculations.
 * **Categories (`category`):** Organizes chores and habits into distinct colored buckets (e.g., *Household*, *Family*, *Wellness*, *Focus*) with Material icon identifiers.
 * **Voice Prompt Mappings (`voice_prompt`):** Universal system catalog mapping trigger events (e.g., `MORNING_ROUTINE`, `TASK_CHECKED`) to raw audio filenames, subtitle transcripts, and authenticity flags.
@@ -92,7 +92,10 @@ Because P.A.U.L.A. is an offline-first, multi-user application, all data is stor
 
 ### External Services
 * **Google Identity Services / Google Sign-In:** Provides secure authentication credentials to populate the multi-user profile table and isolate user data.
-* **YouTube Video Service:** Provides quick access to helpful instructional video tutorials (such as blanket-folding techniques, laundry tips, and kitchen tidying guides) linked directly to relevant household tasks and routines.
+* **YouTube Video Service (Pure Tutorial Vault):** Integrates an in-app, distraction-free YouTube tutorial player embedded within a sandboxed WebView, replacing static text chore instructions with visual video guides. For unmapped or custom chores, provides 1-tap automated YouTube search queries (`how to <item> tutorial step by step`) and dynamic per-item URL pinning directly to SQLite Room storage.
+
+### Offline-First Architecture & Network Boundary
+P.A.U.L.A. is fundamentally designed as an offline-first system: all core features—task management, recurring habit checklists, streak calculations, camera proof captures, audio affirmations, and preferences—execute 100% locally on-device via Room SQLite and native Android APIs without requiring an internet connection. External network connectivity is strictly bounded to the supplementary YouTube Tutorial Vault; if the device is offline, all productivity and companion features remain fully operational, and the Tutorial Vault degrades gracefully with clean offline indicators without blocking task completion.
 
 ## Stretch goals and possible enhancements
 
