@@ -133,6 +133,11 @@ class MainActivity : AppCompatActivity() {
             binding.toolbar.subtitle = null
             updateToolbarTitle(userViewModel.currentUser.value)
         }
+        binding.toolbarTitle.setOnClickListener {
+            userViewModel.currentUser.value?.let { user ->
+                showEditProfileDialog(user)
+            }
+        }
         binding.toolbar.inflateMenu(R.menu.main_options)
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
@@ -216,16 +221,83 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.action_cancel, null)
 
-        if (currentUser != null && currentUser.oauthKey != DEFAULT_OAUTH_KEY) {
-            builder.setPositiveButton(R.string.action_delete) { _, _ ->
+        if (currentUser != null) {
+            builder.setPositiveButton(R.string.action_edit_profile) { _, _ ->
+                showEditProfileDialog(currentUser)
+            }
+        }
+        builder.show()
+    }
+
+    private fun showEditProfileDialog(targetUser: User) {
+        val nameInput = TextInputEditText(this).apply {
+            hint = getString(R.string.hint_profile_name)
+            setText(targetUser.displayName)
+            setSingleLine()
+        }
+        val childCheckBox = MaterialCheckBox(this).apply {
+            setText(R.string.checkbox_child_profile)
+            isChecked = targetUser.isChildMode
+        }
+        val pinInput = TextInputEditText(this).apply {
+            hint = getString(R.string.hint_profile_pin)
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            setSingleLine()
+        }
+
+        pinInput.visibility = if (targetUser.isChildMode) android.view.View.GONE else android.view.View.VISIBLE
+
+        childCheckBox.setOnCheckedChangeListener { _, isChecked ->
+            pinInput.visibility = if (isChecked) android.view.View.GONE else android.view.View.VISIBLE
+        }
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val paddingH = (24 * resources.displayMetrics.density).toInt()
+            val paddingV = (8 * resources.displayMetrics.density).toInt()
+            setPadding(paddingH, paddingV, paddingH, paddingV)
+            addView(nameInput)
+            addView(childCheckBox)
+            addView(pinInput)
+        }
+
+        val builder = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_edit_profile_title)
+            .setView(container)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                val newName = nameInput.text?.toString()?.trim().orEmpty()
+                val isChild = childCheckBox.isChecked
+                val pin = pinInput.text?.toString()?.trim().orEmpty()
+                val newPinHash = if (isChild) null else if (pin.isNotBlank()) hashPin(pin) else targetUser.pinHash
+
+                if (newName.isNotBlank()) {
+                    val updatedUser = targetUser.copy(
+                        displayName = newName,
+                        isChildMode = isChild,
+                        pinHash = newPinHash
+                    )
+                    userViewModel.saveUser(updatedUser) {
+                        Toast.makeText(
+                            this,
+                            getString(R.string.toast_profile_updated, updatedUser.displayName),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+
+        if (targetUser.oauthKey != DEFAULT_OAUTH_KEY) {
+            builder.setNeutralButton(R.string.action_delete) { _, _ ->
+                val users = userViewModel.users.value
                 val fallback = users.firstOrNull { it.oauthKey == DEFAULT_OAUTH_KEY }
-                    ?: users.firstOrNull { it.id != currentUser.id }
+                    ?: users.firstOrNull { it.id != targetUser.id }
                 MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.dialog_delete_profile_title)
-                    .setMessage(getString(R.string.dialog_delete_profile_message, currentUser.displayName))
+                    .setMessage(getString(R.string.dialog_delete_profile_message, targetUser.displayName))
                     .setNegativeButton(R.string.action_cancel, null)
                     .setPositiveButton(R.string.action_delete) { _, _ ->
-                        userViewModel.deleteUser(currentUser, fallback) {
+                        userViewModel.deleteUser(targetUser, fallback) {
                             if (fallback != null) {
                                 Toast.makeText(
                                     this,
