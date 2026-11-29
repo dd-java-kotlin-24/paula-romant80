@@ -128,10 +128,10 @@ class MainActivity : AppCompatActivity() {
             setOf(R.id.nav_routines, R.id.nav_tasks, R.id.nav_voice_prompts)
         )
         binding.toolbar.setupWithNavController(navController, appBarConfiguration)
-        navController.addOnDestinationChangedListener { _, destination, _ ->
-            if (destination.id in setOf(R.id.nav_routines, R.id.nav_tasks, R.id.nav_voice_prompts)) {
-                updateToolbarTitle(userViewModel.currentUser.value)
-            }
+        navController.addOnDestinationChangedListener { _, _, _ ->
+            binding.toolbar.title = null
+            binding.toolbar.subtitle = null
+            updateToolbarTitle(userViewModel.currentUser.value)
         }
         binding.toolbar.inflateMenu(R.menu.main_options)
         binding.toolbar.setOnMenuItemClickListener { item ->
@@ -150,6 +150,8 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 userViewModel.currentUser.collect { user ->
+                    binding.toolbar.title = null
+                    binding.toolbar.subtitle = null
                     updateToolbarTitle(user)
                     binding.toolbar.menu.findItem(R.id.action_switch_profile)?.tooltipText = user?.displayName
                     if (user != null) {
@@ -165,12 +167,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateToolbarTitle(user: User?) {
         val name = user?.displayName
-        binding.toolbar.title = if (!name.isNullOrBlank() && name != DEFAULT_DISPLAY_NAME) {
-            getString(R.string.app_title_user_format, name)
+        binding.toolbarTitle.text = if (!name.isNullOrBlank()) {
+            name
         } else {
-            getString(R.string.app_name)
+            DEFAULT_DISPLAY_NAME
         }
-        binding.toolbar.subtitle = getString(R.string.app_tagline)
     }
 
     companion object {
