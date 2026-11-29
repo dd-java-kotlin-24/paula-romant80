@@ -3,6 +3,7 @@
     <!-- App Name shown on phone home screen & Header -->
     <string name="app_name">P.A.U.L.A.</string>
     <string name="app_tagline">Plan, Act, Uplift: Life Achieved</string>
+    <string name="app_title_user_format">%1$s\'s P.A.U.L.A.</string>
 
     <!-- Bottom Navigation Bar Tab Names -->
     <string name="title_routines">Routines</string>
