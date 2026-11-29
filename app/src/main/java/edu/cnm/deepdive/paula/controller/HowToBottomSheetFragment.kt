@@ -1,6 +1,5 @@
 package edu.cnm.deepdive.paula.controller
 
-import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -8,35 +7,29 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.core.view.isVisible
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import edu.cnm.deepdive.paula.R
 import edu.cnm.deepdive.paula.databinding.BottomSheetHowToBinding
 import edu.cnm.deepdive.paula.service.HowToKnowledgeBase
+import edu.cnm.deepdive.paula.service.HowToKnowledgeBase.HowToGuide
 
 /**
- * Bottom sheet dialog presenting Paula's structured step-by-step life skill guides
- * and an intuitive distraction-free video tutorial experience.
+ * BottomSheet displaying Paula's tutorial guidance for any chore with
+ * 1-tap direct YouTube search queries and custom video linking.
  */
 class HowToBottomSheetFragment : BottomSheetDialogFragment() {
 
     private var _binding: BottomSheetHowToBinding? = null
     private val binding get() = _binding!!
 
-    private var activeVideoId: String? = null
+    private var currentGuide: HowToGuide? = null
     private var currentCustomUrl: String? = null
-    private var currentGuide: HowToKnowledgeBase.HowToGuide? = null
 
     var onTutorialUrlLinked: ((String) -> Unit)? = null
 
@@ -62,115 +55,35 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
         binding.howToChoreTitle.text = guide.choreTitle
         binding.howToSummary.text = guide.summary
 
-        // Always display as Pure Tutorial Vault (zero step-by-step instructions)
+        // Unified Pure Tutorial Vault branding
         binding.howToCategoryLabel.setText(R.string.how_to_tutorial_vault_badge)
 
-        setupVideoPlayer(taskTitle, taskNotes)
+        setupButtons(taskTitle, taskNotes)
 
         binding.btnGotIt.setOnClickListener {
             dismissAllowingStateLoss()
         }
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
-    private fun setupVideoPlayer(taskTitle: String, taskNotes: String?) {
+    private fun setupButtons(taskTitle: String, taskNotes: String?) {
         val guide = currentGuide ?: return
-        val videoOptions = guide.videoOptions
 
-        // Configure sandboxed WebView
-        binding.webViewVideoPlayer.apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.mediaPlaybackRequiresUserGesture = false
-
-            webChromeClient = WebChromeClient()
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    val url = request?.url?.toString().orEmpty()
-                    // Allow internal embed loading; block external clicks to prevent leaving the clean player
-                    return !url.contains("youtube-nocookie.com/embed")
-                }
-            }
-        }
-
-        binding.btnLinkCustomVideo.isVisible = true
         if (!currentCustomUrl.isNullOrBlank()) {
+            binding.btnWatchYoutube.setText(R.string.action_open_linked_video)
+            binding.btnWatchYoutube.setOnClickListener {
+                launchExternalYouTube(guide.searchKeywords, currentCustomUrl)
+            }
             binding.btnLinkCustomVideo.setText(R.string.action_change_custom_video)
         } else {
+            binding.btnWatchYoutube.setText(R.string.action_search_youtube)
+            binding.btnWatchYoutube.setOnClickListener {
+                launchExternalYouTube(guide.searchKeywords, null)
+            }
             binding.btnLinkCustomVideo.setText(R.string.action_link_custom_video)
         }
+
         binding.btnLinkCustomVideo.setOnClickListener {
             showLinkVideoDialog(taskTitle, taskNotes)
-        }
-
-        if (videoOptions.isNotEmpty()) {
-            binding.howToVideoStatus.isVisible = false
-            binding.btnOpenExternalYoutube.isVisible = true
-
-            // Launch the distraction-free player immediately
-            binding.btnWatchYoutube.isVisible = false
-            binding.cardVideoPlayer.isVisible = true
-            playVideo(videoOptions.first().videoId)
-
-            // Populate alternative chips if more than 1 option exists
-            binding.chipGroupVideoOptions.removeAllViews()
-            if (videoOptions.size > 1) {
-                binding.chipGroupVideoOptions.isVisible = true
-                videoOptions.forEachIndexed { index, option ->
-                    val chip = Chip(requireContext()).apply {
-                        text = option.label
-                        isCheckable = true
-                        isChecked = (index == 0)
-                        setOnClickListener {
-                            playVideo(option.videoId)
-                        }
-                    }
-                    binding.chipGroupVideoOptions.addView(chip)
-                }
-            } else {
-                binding.chipGroupVideoOptions.isVisible = false
-            }
-
-            // Watch Tutorial Click Listener
-            binding.btnWatchYoutube.setOnClickListener {
-                binding.cardVideoPlayer.isVisible = true
-                binding.btnWatchYoutube.isVisible = false
-                val initialId = videoOptions.first().videoId
-                playVideo(initialId)
-                binding.root.post {
-                    binding.root.smoothScrollTo(0, binding.cardVideoPlayer.top)
-                }
-            }
-
-            // Close Player Click Listener
-            binding.btnCloseVideo.setOnClickListener {
-                stopVideoPlayback()
-                binding.cardVideoPlayer.isVisible = false
-                binding.btnWatchYoutube.isVisible = true
-            }
-
-            // Launch active video in native YouTube app
-            binding.btnPlayerOpenApp.setOnClickListener {
-                activeVideoId?.let { id ->
-                    launchExternalSpecificVideo(id)
-                }
-            }
-
-            // Secondary escape hatch to launch external YouTube app
-            binding.btnOpenExternalYoutube.setOnClickListener {
-                launchExternalYouTube(guide.searchKeywords, currentCustomUrl)
-            }
-        } else {
-            // No video linked or available yet
-            binding.btnWatchYoutube.isVisible = true
-            binding.btnWatchYoutube.setText(R.string.action_search_youtube)
-            binding.howToVideoStatus.isVisible = true
-            binding.btnOpenExternalYoutube.isVisible = false
-            binding.cardVideoPlayer.isVisible = false
-
-            binding.btnWatchYoutube.setOnClickListener {
-                launchExternalYouTube(guide.searchKeywords, currentCustomUrl)
-            }
         }
     }
 
@@ -193,15 +106,12 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
             .setPositiveButton(R.string.action_save) { _, _ ->
                 val enteredUrl = input.text.toString().trim()
                 if (enteredUrl.isBlank()) {
-                    // User cleared the URL
                     currentCustomUrl = null
                     onTutorialUrlLinked?.invoke("")
-                    stopVideoPlayback()
-                    binding.cardVideoPlayer.isVisible = false
                     val newGuide = HowToKnowledgeBase.resolveGuide(taskTitle, taskNotes, null)
                     currentGuide = newGuide
                     binding.howToSummary.text = newGuide.summary
-                    setupVideoPlayer(taskTitle, taskNotes)
+                    setupButtons(taskTitle, taskNotes)
                     Toast.makeText(requireContext(), R.string.toast_video_removed, Toast.LENGTH_SHORT).show()
                 } else {
                     val parsedId = HowToKnowledgeBase.extractVideoId(enteredUrl)
@@ -213,10 +123,7 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
                         val newGuide = HowToKnowledgeBase.resolveGuide(taskTitle, taskNotes, currentCustomUrl)
                         currentGuide = newGuide
                         binding.howToSummary.text = newGuide.summary
-                        setupVideoPlayer(taskTitle, taskNotes)
-                        binding.cardVideoPlayer.isVisible = true
-                        binding.btnWatchYoutube.isVisible = false
-                        playVideo(parsedId)
+                        setupButtons(taskTitle, taskNotes)
                         Toast.makeText(requireContext(), R.string.toast_video_linked, Toast.LENGTH_SHORT).show()
                     }
                 }
@@ -227,73 +134,15 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
             builder.setNeutralButton(R.string.action_remove_link) { _, _ ->
                 currentCustomUrl = null
                 onTutorialUrlLinked?.invoke("")
-                stopVideoPlayback()
-                binding.cardVideoPlayer.isVisible = false
                 val newGuide = HowToKnowledgeBase.resolveGuide(taskTitle, taskNotes, null)
                 currentGuide = newGuide
                 binding.howToSummary.text = newGuide.summary
-                setupVideoPlayer(taskTitle, taskNotes)
+                setupButtons(taskTitle, taskNotes)
                 Toast.makeText(requireContext(), R.string.toast_video_removed, Toast.LENGTH_SHORT).show()
             }
         }
 
         builder.show()
-    }
-
-    private fun playVideo(videoId: String) {
-        if (activeVideoId == videoId && binding.cardVideoPlayer.isVisible) return
-        activeVideoId = videoId
-
-        val embedHtml = """
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-                <style>
-                    * { box-sizing: border-box; }
-                    body, html {
-                        margin: 0;
-                        padding: 0;
-                        width: 100%;
-                        height: 100%;
-                        background-color: #000000;
-                        overflow: hidden;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                    }
-                    iframe {
-                        width: 100%;
-                        height: 100%;
-                        border: 0;
-                    }
-                </style>
-            </head>
-            <body>
-                <iframe 
-                    src="https://www.youtube-nocookie.com/embed/$videoId?autoplay=1&rel=0&modestbranding=1&controls=1&playsinline=1&iv_load_policy=3"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowfullscreen>
-                </iframe>
-            </body>
-            </html>
-        """.trimIndent()
-
-        binding.webViewVideoPlayer.loadDataWithBaseURL(
-            "https://www.youtube-nocookie.com",
-            embedHtml,
-            "text/html",
-            "UTF-8",
-            null
-        )
-    }
-
-    private fun stopVideoPlayback() {
-        activeVideoId = null
-        if (_binding != null) {
-            binding.webViewVideoPlayer.onPause()
-            binding.webViewVideoPlayer.loadUrl("about:blank")
-        }
     }
 
     private fun launchExternalYouTube(keywords: String, customUrl: String?) {
@@ -324,24 +173,6 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private fun launchExternalSpecificVideo(videoId: String) {
-        val appUri = Uri.parse("vnd.youtube:$videoId")
-        val webUri = Uri.parse("https://www.youtube.com/watch?v=$videoId")
-        val appIntent = Intent(Intent.ACTION_VIEW, appUri).apply {
-            setPackage("com.google.android.youtube")
-        }
-        val webIntent = Intent(Intent.ACTION_VIEW, webUri)
-        try {
-            startActivity(appIntent)
-        } catch (_: ActivityNotFoundException) {
-            try {
-                startActivity(webIntent)
-            } catch (_: Exception) {
-                Toast.makeText(requireContext(), R.string.error_youtube_launch, Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
     override fun onStart() {
         super.onStart()
         val bottomSheet = (dialog as? BottomSheetDialog)
@@ -353,17 +184,7 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
-    override fun onPause() {
-        super.onPause()
-        stopVideoPlayback()
-    }
-
     override fun onDestroyView() {
-        stopVideoPlayback()
-        _binding?.webViewVideoPlayer?.apply {
-            stopLoading()
-            destroy()
-        }
         super.onDestroyView()
         _binding = null
     }

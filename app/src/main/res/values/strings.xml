@@ -103,8 +103,9 @@
     <string name="toast_video_removed">Video tutorial unlinked from task.</string>
     <string name="how_to_no_video_hint">No in-app preview for this custom task yet. Search YouTube above or link a video below.</string>
     <string name="dialog_link_video_title">Link Video Tutorial</string>
-    <string name="dialog_link_video_message">Paste a YouTube link (e.g. https://youtu.be/...) to play it inside Paula with zero distractions.</string>
-    <string name="toast_video_linked">Video linked! In-app player is now ready.</string>
+    <string name="action_open_linked_video">Open Linked Tutorial on YouTube</string>
+    <string name="dialog_link_video_message">Paste a YouTube link (e.g. https://youtu.be/...) to open it directly when viewing this tutorial.</string>
+    <string name="toast_video_linked">Video tutorial linked successfully.</string>
     <string name="action_hide_video">Hide Video</string>
     <string name="action_open_active_video_in_app">Watch in YouTube app</string>
     <string name="action_open_external_youtube">Need more? Open in YouTube app</string>

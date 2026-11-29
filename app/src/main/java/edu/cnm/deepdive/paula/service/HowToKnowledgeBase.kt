@@ -201,9 +201,9 @@ object HowToKnowledgeBase {
                 val customSummary = if (!notes.isNullOrBlank()) {
                     notes
                 } else if (customId != null) {
-                    "Distraction-free video tutorial linked for this task."
+                    "Video tutorial linked for this chore."
                 } else {
-                    "Search YouTube for tutorials or link any video to watch right here distraction-free."
+                    "Search YouTube for tutorials or link your favorite video to open it directly from Paula."
                 }
                 HowToGuide(
                     choreTitle = capitalized,
