@@ -81,8 +81,8 @@ class RoutineFragment : Fragment() {
     private lateinit var routineAdapter: RoutineAdapter
     private var allRoutines: List<Routine> = emptyList()
 
-    private enum class Filter { ALL, PENDING, COMPLETED }
-    private var currentFilter: Filter = Filter.ALL
+    private enum class Filter { PENDING, COMPLETED }
+    private var currentFilter: Filter = Filter.PENDING
 
     private var pendingCameraUri: Uri? = null
     private var activeDialogBinding: DialogRoutineEditBinding? = null
@@ -229,10 +229,10 @@ class RoutineFragment : Fragment() {
 
     private fun setupFilters() {
         binding.filterChipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
-            currentFilter = when {
-                checkedIds.contains(R.id.chip_pending) -> Filter.PENDING
-                checkedIds.contains(R.id.chip_completed) -> Filter.COMPLETED
-                else -> Filter.ALL
+            currentFilter = if (checkedIds.contains(R.id.chip_completed)) {
+                Filter.COMPLETED
+            } else {
+                Filter.PENDING
             }
             applyFilter()
         }
@@ -267,7 +267,6 @@ class RoutineFragment : Fragment() {
     private fun applyFilter() {
         val today = LocalDate.now()
         val filtered = when (currentFilter) {
-            Filter.ALL -> allRoutines
             Filter.PENDING -> allRoutines.filter { it.lastCompletedDate != today }
             Filter.COMPLETED -> allRoutines.filter { it.lastCompletedDate == today }
         }
