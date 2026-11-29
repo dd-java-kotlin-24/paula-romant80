@@ -1,6 +1,6 @@
--- Generated 2026-11-28 18:46:06-0700 for database version 2
+-- Generated 2026-11-28 21:09:35-0700 for database version 3
 
-CREATE TABLE IF NOT EXISTS `user_profile` (`user_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `oauth_key` TEXT NOT NULL, `display_name` TEXT NOT NULL, `created_at` INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS `user_profile` (`user_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `oauth_key` TEXT NOT NULL, `display_name` TEXT NOT NULL, `is_child_mode` INTEGER NOT NULL DEFAULT 0, `pin_hash` TEXT, `created_at` INTEGER NOT NULL);
 
 CREATE UNIQUE INDEX IF NOT EXISTS `index_user_profile_oauth_key` ON `user_profile` (`oauth_key`);
 

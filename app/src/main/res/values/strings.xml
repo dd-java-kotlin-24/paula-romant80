@@ -191,4 +191,15 @@
     <string name="label_celebration_prompt">Paula\'s Affirmation</string>
     <string name="celebration_prompt_auto">Smart Match (Auto)</string>
     <string name="celebration_prompt_silent">Mute (No Affirmation)</string>
+
+    <!-- Child Profile & Family Tablet Strings -->
+    <string name="checkbox_child_profile">Child Profile (Safe Mode)</string>
+    <string name="hint_profile_pin">Optional 4-digit PIN (for parent profile)</string>
+    <string name="dialog_enter_pin_title">Enter Profile PIN</string>
+    <string name="hint_enter_pin">4-digit PIN</string>
+    <string name="error_incorrect_pin">Incorrect PIN</string>
+    <string name="how_to_child_mode_notice">Ask a parent to link a video tutorial for this task in Paula\'s Vault!</string>
+    <string name="profile_badge_child">🧒 %1$s (Child)</string>
+    <string name="profile_badge_locked">🔒 %1$s</string>
+    <string name="profile_badge_standard">👤 %1$s</string>
 </resources>

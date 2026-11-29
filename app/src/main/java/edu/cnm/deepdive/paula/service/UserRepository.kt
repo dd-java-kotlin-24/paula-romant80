@@ -42,11 +42,18 @@ class UserRepository @Inject constructor(
     suspend fun findById(userId: Long): User? =
         userDao.findById(userId)
 
-    suspend fun getOrCreate(oauthKey: String, displayName: String): User {
+    suspend fun getOrCreate(
+        oauthKey: String,
+        displayName: String,
+        isChildMode: Boolean = false,
+        pinHash: String? = null
+    ): User {
         return userDao.findByOauthKey(oauthKey) ?: run {
             val newUser = User(
                 oauthKey = oauthKey,
                 displayName = displayName,
+                isChildMode = isChildMode,
+                pinHash = pinHash,
                 createdAt = Instant.now()
             )
             val id = userDao.insert(newUser)

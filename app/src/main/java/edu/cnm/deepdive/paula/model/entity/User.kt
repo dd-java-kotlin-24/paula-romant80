@@ -38,6 +38,12 @@ data class User(
     @ColumnInfo(name = "display_name")
     val displayName: String,
 
+    @ColumnInfo(name = "is_child_mode", defaultValue = "0")
+    val isChildMode: Boolean = false,
+
+    @ColumnInfo(name = "pin_hash")
+    val pinHash: String? = null,
+
     @ColumnInfo(name = "created_at")
     val createdAt: Instant = Instant.now()
 )

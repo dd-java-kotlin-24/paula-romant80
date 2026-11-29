@@ -27,6 +27,7 @@ class DatabaseModule {
             PaulaDatabase::class.java,
             PaulaDatabase.DATABASE_NAME
         )
+            .addMigrations(PaulaDatabase.MIGRATION_2_3)
             .fallbackToDestructiveMigration()
             .build()
 

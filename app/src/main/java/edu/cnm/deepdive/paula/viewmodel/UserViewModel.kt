@@ -55,12 +55,32 @@ class UserViewModel @Inject constructor(
         _currentUser.value = user
     }
 
-    fun loadOrCreate(oauthKey: String, displayName: String, onLoaded: ((User) -> Unit)? = null) {
+    fun loadOrCreate(
+        oauthKey: String,
+        displayName: String,
+        isChildMode: Boolean = false,
+        pinHash: String? = null,
+        onLoaded: ((User) -> Unit)? = null
+    ) {
         viewModelScope.launch {
             try {
-                val user = userRepository.getOrCreate(oauthKey, displayName)
+                val user = userRepository.getOrCreate(oauthKey, displayName, isChildMode, pinHash)
                 _currentUser.value = user
                 onLoaded?.invoke(user)
+            } catch (e: Throwable) {
+                _throwable.postValue(e)
+            }
+        }
+    }
+
+    fun saveUser(user: User, onSaved: ((User) -> Unit)? = null) {
+        viewModelScope.launch {
+            try {
+                val updated = userRepository.save(user)
+                if (_currentUser.value?.id == updated.id) {
+                    _currentUser.value = updated
+                }
+                onSaved?.invoke(updated)
             } catch (e: Throwable) {
                 _throwable.postValue(e)
             }

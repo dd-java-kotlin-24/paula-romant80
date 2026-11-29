@@ -12,18 +12,24 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import androidx.fragment.app.activityViewModels
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.paula.R
 import edu.cnm.deepdive.paula.databinding.BottomSheetHowToBinding
 import edu.cnm.deepdive.paula.service.HowToKnowledgeBase
 import edu.cnm.deepdive.paula.service.HowToKnowledgeBase.HowToGuide
+import edu.cnm.deepdive.paula.viewmodel.UserViewModel
 
 /**
  * BottomSheet displaying Paula's tutorial guidance for any chore with
- * 1-tap direct YouTube search queries and custom video linking.
+ * 1-tap direct YouTube search queries, custom video linking, and child-safe mode.
  */
+@AndroidEntryPoint
 class HowToBottomSheetFragment : BottomSheetDialogFragment() {
+
+    private val userViewModel: UserViewModel by activityViewModels()
 
     private var _binding: BottomSheetHowToBinding? = null
     private val binding get() = _binding!!
@@ -67,19 +73,33 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
 
     private fun setupButtons(taskTitle: String, taskNotes: String?) {
         val guide = currentGuide ?: return
+        val isChild = userViewModel.currentUser.value?.isChildMode ?: false
 
         if (!currentCustomUrl.isNullOrBlank()) {
+            binding.btnWatchYoutube.visibility = View.VISIBLE
             binding.btnWatchYoutube.setText(R.string.action_open_linked_video)
             binding.btnWatchYoutube.setOnClickListener {
                 launchExternalYouTube(guide.searchKeywords, currentCustomUrl)
             }
             binding.btnLinkCustomVideo.setText(R.string.action_change_custom_video)
+            binding.btnLinkCustomVideo.visibility = if (isChild) View.GONE else View.VISIBLE
+            binding.tvHowToHint.visibility = View.GONE
+        } else if (isChild) {
+            // Child Mode: Hide external search button & video linking; show friendly parental guidance
+            binding.btnWatchYoutube.visibility = View.GONE
+            binding.btnLinkCustomVideo.visibility = View.GONE
+            binding.tvHowToHint.visibility = View.VISIBLE
+            binding.tvHowToHint.setText(R.string.how_to_child_mode_notice)
         } else {
+            binding.btnWatchYoutube.visibility = View.VISIBLE
             binding.btnWatchYoutube.setText(R.string.action_search_youtube)
             binding.btnWatchYoutube.setOnClickListener {
                 launchExternalYouTube(guide.searchKeywords, null)
             }
             binding.btnLinkCustomVideo.setText(R.string.action_link_custom_video)
+            binding.btnLinkCustomVideo.visibility = View.VISIBLE
+            binding.tvHowToHint.visibility = View.VISIBLE
+            binding.tvHowToHint.setText(R.string.how_to_no_video_hint)
         }
 
         binding.btnLinkCustomVideo.setOnClickListener {

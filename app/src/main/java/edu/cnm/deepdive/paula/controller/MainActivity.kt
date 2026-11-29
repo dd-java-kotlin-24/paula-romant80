@@ -4,7 +4,9 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.text.InputType
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,13 +24,16 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.paula.R
 import edu.cnm.deepdive.paula.databinding.ActivityMainBinding
+import edu.cnm.deepdive.paula.model.entity.User
 import edu.cnm.deepdive.paula.viewmodel.UserViewModel
 import kotlinx.coroutines.launch
+import java.security.MessageDigest
 import java.util.UUID
 
 @AndroidEntryPoint
@@ -163,20 +168,30 @@ class MainActivity : AppCompatActivity() {
     private fun showProfileSwitcherDialog() {
         val users = userViewModel.users.value
         val currentUser = userViewModel.currentUser.value
-        val names = users.map { it.displayName }.toTypedArray()
+        val names = users.map { user ->
+            when {
+                user.isChildMode -> getString(R.string.profile_badge_child, user.displayName)
+                !user.pinHash.isNullOrBlank() -> getString(R.string.profile_badge_locked, user.displayName)
+                else -> getString(R.string.profile_badge_standard, user.displayName)
+            }
+        }.toTypedArray()
         val currentIndex = users.indexOfFirst { it.id == currentUser?.id }
 
         val builder = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.dialog_switch_profile_title)
             .setSingleChoiceItems(names, currentIndex) { dialog, which ->
                 val selectedUser = users.getOrNull(which)
-                if (selectedUser != null) {
-                    userViewModel.setCurrentUser(selectedUser)
-                    Toast.makeText(
-                        this,
-                        getString(R.string.toast_profile_switched, selectedUser.displayName),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                if (selectedUser != null && selectedUser.id != currentUser?.id) {
+                    if (!selectedUser.pinHash.isNullOrBlank()) {
+                        promptForPin(selectedUser)
+                    } else {
+                        userViewModel.setCurrentUser(selectedUser)
+                        Toast.makeText(
+                            this,
+                            getString(R.string.toast_profile_switched, selectedUser.displayName),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
                 dialog.dismiss()
             }
@@ -210,9 +225,10 @@ class MainActivity : AppCompatActivity() {
         builder.show()
     }
 
-    private fun showAddProfileDialog() {
+    private fun promptForPin(targetUser: User) {
         val input = TextInputEditText(this).apply {
-            hint = getString(R.string.hint_profile_name)
+            hint = getString(R.string.hint_enter_pin)
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setSingleLine()
         }
         val container = FrameLayout(this).apply {
@@ -221,13 +237,68 @@ class MainActivity : AppCompatActivity() {
             setPadding(paddingH, paddingV, paddingH, paddingV)
             addView(input)
         }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.dialog_enter_pin_title) + " (${targetUser.displayName})")
+            .setView(container)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                val entered = input.text?.toString().orEmpty()
+                if (hashPin(entered) == targetUser.pinHash) {
+                    userViewModel.setCurrentUser(targetUser)
+                    Toast.makeText(
+                        this,
+                        getString(R.string.toast_profile_switched, targetUser.displayName),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    Toast.makeText(
+                        this,
+                        R.string.error_incorrect_pin,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            .show()
+    }
+
+    private fun showAddProfileDialog() {
+        val nameInput = TextInputEditText(this).apply {
+            hint = getString(R.string.hint_profile_name)
+            setSingleLine()
+        }
+        val childCheckBox = MaterialCheckBox(this).apply {
+            setText(R.string.checkbox_child_profile)
+        }
+        val pinInput = TextInputEditText(this).apply {
+            hint = getString(R.string.hint_profile_pin)
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            setSingleLine()
+        }
+
+        childCheckBox.setOnCheckedChangeListener { _, isChecked ->
+            pinInput.visibility = if (isChecked) android.view.View.GONE else android.view.View.VISIBLE
+        }
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val paddingH = (24 * resources.displayMetrics.density).toInt()
+            val paddingV = (8 * resources.displayMetrics.density).toInt()
+            setPadding(paddingH, paddingV, paddingH, paddingV)
+            addView(nameInput)
+            addView(childCheckBox)
+            addView(pinInput)
+        }
 
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.dialog_add_profile_title)
             .setView(container)
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.action_save) { _, _ ->
-                val name = input.text?.toString()?.trim().orEmpty()
+                val name = nameInput.text?.toString()?.trim().orEmpty()
+                val isChild = childCheckBox.isChecked
+                val pin = pinInput.text?.toString()?.trim().orEmpty()
+                val pinHash = if (!isChild && pin.isNotBlank()) hashPin(pin) else null
+
                 if (name.isNotBlank()) {
                     val existing = userViewModel.users.value.firstOrNull {
                         it.displayName.equals(name, ignoreCase = true)
@@ -241,7 +312,7 @@ class MainActivity : AppCompatActivity() {
                         ).show()
                     } else {
                         val oauthKey = UUID.randomUUID().toString()
-                        userViewModel.loadOrCreate(oauthKey, name) { newUser ->
+                        userViewModel.loadOrCreate(oauthKey, name, isChildMode = isChild, pinHash = pinHash) { newUser ->
                             Toast.makeText(
                                 this,
                                 getString(R.string.toast_profile_switched, newUser.displayName),
@@ -252,5 +323,10 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .show()
+    }
+
+    private fun hashPin(pin: String): String {
+        val bytes = MessageDigest.getInstance("SHA-256").digest(pin.toByteArray())
+        return bytes.joinToString("") { "%02x".format(it) }
     }
 }

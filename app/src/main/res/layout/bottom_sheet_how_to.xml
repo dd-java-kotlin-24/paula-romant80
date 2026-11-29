@@ -112,6 +112,17 @@
             app:cornerRadius="14dp"
             android:layout_marginBottom="12dp" />
 
+        <!-- Hint / Child Mode Notice -->
+        <TextView
+            android:id="@+id/tv_how_to_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layout_marginBottom="16dp"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Search YouTube for distraction-free tutorials" />
+
         <!-- Got it Dismiss Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_got_it"

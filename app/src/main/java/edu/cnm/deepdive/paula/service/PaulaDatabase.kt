@@ -3,6 +3,8 @@ package edu.cnm.deepdive.paula.service
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import edu.cnm.deepdive.paula.model.dao.CategoryDao
 import edu.cnm.deepdive.paula.model.dao.RoutineDao
 import edu.cnm.deepdive.paula.model.dao.RoutineLogDao
@@ -45,7 +47,14 @@ abstract class PaulaDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "paula-db"
-        const val DATABASE_VERSION = 2
+        const val DATABASE_VERSION = 3
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE user_profile ADD COLUMN is_child_mode INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE user_profile ADD COLUMN pin_hash TEXT")
+            }
+        }
     }
 
 }
