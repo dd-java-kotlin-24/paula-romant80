@@ -261,12 +261,14 @@ class MainActivity : AppCompatActivity() {
                             oauthKey = result.id,
                             displayName = result.displayName ?: "Google User"
                         )
-                        userViewModel.saveUser(newUser)
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Signed in as ${newUser.displayName}",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        userViewModel.saveUser(newUser) { saved ->
+                            userViewModel.setCurrentUser(saved)
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Signed in as ${saved.displayName}",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                 }
                 is GoogleAuthResult.Error -> {
