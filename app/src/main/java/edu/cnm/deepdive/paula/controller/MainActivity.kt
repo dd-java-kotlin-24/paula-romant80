@@ -201,7 +201,7 @@ class MainActivity : AppCompatActivity() {
                 !user.pinHash.isNullOrBlank() -> getString(R.string.profile_badge_locked, user.displayName)
                 else -> getString(R.string.profile_badge_standard, user.displayName)
             }
-        } + "Sign in with Google").toTypedArray()
+        } + getString(R.string.profile_sign_in_google)).toTypedArray()
         val currentIndex = users.indexOfFirst { it.id == currentUser?.id }
 
         val builder = MaterialAlertDialogBuilder(this)
@@ -259,13 +259,13 @@ class MainActivity : AppCompatActivity() {
                     } else {
                         val newUser = User(
                             oauthKey = result.id,
-                            displayName = result.displayName ?: "Google User"
+                            displayName = result.displayName ?: getString(R.string.profile_google_default_name)
                         )
                         userViewModel.saveUser(newUser) { saved ->
                             userViewModel.setCurrentUser(saved)
                             Toast.makeText(
                                 this@MainActivity,
-                                "Signed in as ${saved.displayName}",
+                                getString(R.string.toast_signed_in_as, saved.displayName),
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
