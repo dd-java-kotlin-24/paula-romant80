@@ -44,6 +44,12 @@ android {
             "de.mannodermaus.junit5.AndroidJUnit5Builder"
 
         resValue("string", "app_name", project.property("appName") as String)
+        val localPropsFile = rootProject.file("local.properties")
+        val webClientId = if (localPropsFile.exists()) {
+            Properties().apply { FileInputStream(localPropsFile).use { load(it) } }
+                .getProperty("GOOGLE_WEB_CLIENT_ID", "")
+        } else ""
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$webClientId\"")
 
     }
 
@@ -64,6 +70,7 @@ android {
     buildFeatures {
         resValues = true
         viewBinding = true
+        buildConfig = true
         // Enable dataBinding if desired.
         // dataBinding = true
     }
@@ -163,6 +170,11 @@ dependencies {
     // implementation(libs.okio)
     // implementation(libs.okhttp)
     // implementation(libs.logging.interceptor)
+
+    // Credential Manager & Google Sign-In
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     // Libraries for JVM-based testing.
     testImplementation(libs.junit.api)

@@ -31,13 +31,19 @@ import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.paula.R
 import edu.cnm.deepdive.paula.databinding.ActivityMainBinding
 import edu.cnm.deepdive.paula.model.entity.User
+import edu.cnm.deepdive.paula.service.GoogleAuthManager
+import edu.cnm.deepdive.paula.service.GoogleAuthManager.GoogleAuthResult
 import edu.cnm.deepdive.paula.viewmodel.UserViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.launch
 import java.security.MessageDigest
 import java.util.UUID
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var googleAuthManager: GoogleAuthManager
 
     private val binding: ActivityMainBinding by lazy {
         ActivityMainBinding.inflate(layoutInflater)
@@ -189,18 +195,23 @@ class MainActivity : AppCompatActivity() {
     private fun showProfileSwitcherDialog() {
         val users = userViewModel.users.value
         val currentUser = userViewModel.currentUser.value
-        val names = users.map { user ->
+        val names = (users.map { user ->
             when {
                 user.isChildMode -> getString(R.string.profile_badge_child, user.displayName)
                 !user.pinHash.isNullOrBlank() -> getString(R.string.profile_badge_locked, user.displayName)
                 else -> getString(R.string.profile_badge_standard, user.displayName)
             }
-        }.toTypedArray()
+        } + "Sign in with Google").toTypedArray()
         val currentIndex = users.indexOfFirst { it.id == currentUser?.id }
 
         val builder = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.dialog_switch_profile_title)
             .setSingleChoiceItems(names, currentIndex) { dialog, which ->
+                if (which == users.size) {
+                    dialog.dismiss()
+                    handleGoogleSignIn()
+                    return@setSingleChoiceItems
+                }
                 val selectedUser = users.getOrNull(which)
                 if (selectedUser != null && selectedUser.id != currentUser?.id) {
                     if (!selectedUser.pinHash.isNullOrBlank()) {
@@ -227,6 +238,43 @@ class MainActivity : AppCompatActivity() {
             }
         }
         builder.show()
+    }
+
+    private fun handleGoogleSignIn() {
+        lifecycleScope.launch {
+            when (val result = googleAuthManager.signIn(this@MainActivity)) {
+                is GoogleAuthResult.Success -> {
+                    val existing = userViewModel.users.value.firstOrNull { it.oauthKey == result.id }
+                    if (existing != null) {
+                        if (!existing.pinHash.isNullOrBlank()) {
+                            promptForPin(existing)
+                        } else {
+                            userViewModel.setCurrentUser(existing)
+                            Toast.makeText(
+                                this@MainActivity,
+                                getString(R.string.toast_profile_switched, existing.displayName),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    } else {
+                        val newUser = User(
+                            oauthKey = result.id,
+                            displayName = result.displayName ?: "Google User"
+                        )
+                        userViewModel.saveUser(newUser)
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Signed in as ${newUser.displayName}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+                is GoogleAuthResult.Error -> {
+                    Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_LONG).show()
+                }
+                GoogleAuthResult.Cancelled -> Unit
+            }
+        }
     }
 
     private fun showEditProfileDialog(targetUser: User) {
