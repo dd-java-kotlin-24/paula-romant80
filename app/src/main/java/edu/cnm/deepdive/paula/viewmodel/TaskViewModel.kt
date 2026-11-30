@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -66,7 +67,7 @@ class TaskViewModel @Inject constructor(
             if (id > 0L) {
                 taskRepository.getByUser(id)
             } else {
-                taskRepository.getAll()
+                flowOf(emptyList())
             }
         }
         .stateIn(
