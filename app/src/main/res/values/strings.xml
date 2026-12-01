@@ -208,4 +208,6 @@
     <string name="profile_sign_in_google">Sign in with Google</string>
     <string name="profile_google_default_name">Google User</string>
     <string name="toast_signed_in_as">Signed in as %1$s</string>
+    <string name="dialog_enter_own_pin_title">Enter your PIN to continue</string>
+    <string name="toast_profile_deleted">Deleted profile: %1$s</string>
 </resources>

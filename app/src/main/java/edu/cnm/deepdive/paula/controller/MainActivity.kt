@@ -237,7 +237,67 @@ class MainActivity : AppCompatActivity() {
                 showEditProfileDialog(currentUser)
             }
         }
-        builder.show()
+        val dialog = builder.show()
+
+        if (currentUser != null && currentUser.oauthKey == DEFAULT_OAUTH_KEY && !currentUser.isChildMode) {
+            dialog.listView.setOnItemLongClickListener { _, _, position, _ ->
+                val target = users.getOrNull(position)
+                if (target != null && target.oauthKey != DEFAULT_OAUTH_KEY) {
+                    dialog.dismiss()
+                    verifyPin(currentUser) { confirmDeleteProfile(target, currentUser) }
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+    }
+
+    private fun confirmDeleteProfile(target: User, admin: User) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_delete_profile_title)
+            .setMessage(getString(R.string.dialog_delete_profile_message, target.displayName))
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_delete) { _, _ ->
+                userViewModel.deleteUser(target, admin) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.toast_profile_deleted, target.displayName),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            .show()
+    }
+
+    private fun verifyPin(user: User, onVerified: () -> Unit) {
+        if (user.pinHash.isNullOrBlank()) {
+            onVerified()
+            return
+        }
+        val input = TextInputEditText(this).apply {
+            hint = getString(R.string.hint_enter_pin)
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            setSingleLine()
+        }
+        val container = FrameLayout(this).apply {
+            val paddingH = (24 * resources.displayMetrics.density).toInt()
+            val paddingV = (8 * resources.displayMetrics.density).toInt()
+            setPadding(paddingH, paddingV, paddingH, paddingV)
+            addView(input)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_enter_own_pin_title)
+            .setView(container)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                if (hashPin(input.text?.toString().orEmpty()) == user.pinHash) {
+                    onVerified()
+                } else {
+                    Toast.makeText(this, R.string.error_incorrect_pin, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
     }
 
     private fun handleGoogleSignIn() {
