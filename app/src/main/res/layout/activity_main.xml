@@ -56,7 +56,7 @@
                     android:textAppearance="@style/PaulaSubtitleText"
                     android:fontFamily="sans-serif"
                     android:textStyle="bold"
-                    android:textColor="@android:color/white"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:letterSpacing="0.18"
                     android:paddingTop="1dp" />
 
