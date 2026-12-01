@@ -400,7 +400,7 @@ class MainActivity : AppCompatActivity() {
             addView(input)
         }
         MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_enter_own_pin_title)
+            .setTitle(getString(R.string.dialog_enter_own_pin_title, user.displayName))
             .setView(container)
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.action_save) { _, _ ->
