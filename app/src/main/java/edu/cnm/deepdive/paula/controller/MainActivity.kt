@@ -195,13 +195,19 @@ class MainActivity : AppCompatActivity() {
     private fun showProfileSwitcherDialog() {
         val users = userViewModel.users.value
         val currentUser = userViewModel.currentUser.value
-        val names = (users.map { user ->
+        val canDeleteOthers = currentUser != null &&
+            currentUser.oauthKey == DEFAULT_OAUTH_KEY &&
+            !currentUser.isChildMode &&
+            users.any { it.oauthKey != DEFAULT_OAUTH_KEY }
+        val rows = users.map { user ->
             when {
                 user.isChildMode -> getString(R.string.profile_badge_child, user.displayName)
                 !user.pinHash.isNullOrBlank() -> getString(R.string.profile_badge_locked, user.displayName)
                 else -> getString(R.string.profile_badge_standard, user.displayName)
             }
-        } + getString(R.string.profile_sign_in_google)).toTypedArray()
+        } + getString(R.string.profile_sign_in_google) +
+            if (canDeleteOthers) listOf(getString(R.string.profile_delete_row)) else emptyList()
+        val names = rows.toTypedArray()
         val currentIndex = users.indexOfFirst { it.id == currentUser?.id }
 
         val builder = MaterialAlertDialogBuilder(this)
@@ -210,6 +216,11 @@ class MainActivity : AppCompatActivity() {
                 if (which == users.size) {
                     dialog.dismiss()
                     handleGoogleSignIn()
+                    return@setSingleChoiceItems
+                }
+                if (canDeleteOthers && which == users.size + 1 && currentUser != null) {
+                    dialog.dismiss()
+                    showDeleteProfileChooser(currentUser, users)
                     return@setSingleChoiceItems
                 }
                 val selectedUser = users.getOrNull(which)
@@ -237,20 +248,19 @@ class MainActivity : AppCompatActivity() {
                 showEditProfileDialog(currentUser)
             }
         }
-        val dialog = builder.show()
+        builder.show()
+    }
 
-        if (currentUser != null && currentUser.oauthKey == DEFAULT_OAUTH_KEY && !currentUser.isChildMode) {
-            dialog.listView.setOnItemLongClickListener { _, _, position, _ ->
-                val target = users.getOrNull(position)
-                if (target != null && target.oauthKey != DEFAULT_OAUTH_KEY) {
-                    dialog.dismiss()
-                    verifyPin(currentUser) { confirmDeleteProfile(target, currentUser) }
-                    true
-                } else {
-                    false
-                }
+    private fun showDeleteProfileChooser(admin: User, users: List<User>) {
+        val others = users.filter { it.oauthKey != DEFAULT_OAUTH_KEY }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_delete_which_profile_title)
+            .setItems(others.map { it.displayName }.toTypedArray()) { _, which ->
+                val target = others[which]
+                verifyPin(admin) { confirmDeleteProfile(target, admin) }
             }
-        }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
     }
 
     private fun confirmDeleteProfile(target: User, admin: User) {
