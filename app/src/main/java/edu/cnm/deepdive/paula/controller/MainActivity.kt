@@ -67,14 +67,14 @@ class MainActivity : AppCompatActivity() {
                 userViewModel.signOut()
             } else {
                 val savedOauthKey = prefs.getString(PREF_ACTIVE_OAUTH_KEY, DEFAULT_OAUTH_KEY) ?: DEFAULT_OAUTH_KEY
-                val savedDisplayName = prefs.getString(PREF_ACTIVE_DISPLAY_NAME, DEFAULT_DISPLAY_NAME) ?: DEFAULT_DISPLAY_NAME
-                userViewModel.loadOrCreate(savedOauthKey, savedDisplayName)
+                userViewModel.loadActive(savedOauthKey, DEFAULT_OAUTH_KEY)
             }
         }
         requestNotificationPermission()
         setupLayout()
         setupNavigation()
         setupSignInOverlay()
+        setupWelcomeOverlay()
         observeCurrentUser()
         if (savedInstanceState == null) {
             triggerDailyWelcomeGreeting()
@@ -184,6 +184,13 @@ class MainActivity : AppCompatActivity() {
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                userViewModel.needsSetup.collect { needsSetup ->
+                    binding.welcomeOverlay.isVisible = needsSetup
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(userViewModel.signedOut, userViewModel.users) { signedOut, users ->
                     signedOut to users
                 }.collect { (signedOut, users) ->
@@ -192,6 +199,32 @@ class MainActivity : AppCompatActivity() {
                     if (signedOut) {
                         renderSignInProfiles(users)
                     }
+                }
+            }
+        }
+    }
+
+    private fun setupWelcomeOverlay() {
+        binding.welcomeContinue.setOnClickListener {
+            val name = binding.welcomeName.text?.toString()?.trim().orEmpty()
+            val pin = binding.welcomePin.text?.toString()?.trim().orEmpty()
+            binding.welcomeNameLayout.error = null
+            binding.welcomePinLayout.error = null
+            when {
+                name.isBlank() ->
+                    binding.welcomeNameLayout.error = getString(R.string.error_name_required)
+                pin.isNotEmpty() && pin.length != 4 ->
+                    binding.welcomePinLayout.error = getString(R.string.error_pin_length)
+                else -> userViewModel.loadOrCreate(
+                    DEFAULT_OAUTH_KEY,
+                    name,
+                    pinHash = if (pin.isNotEmpty()) hashPin(pin) else null
+                ) { user ->
+                    Toast.makeText(
+                        this,
+                        getString(R.string.toast_profile_switched, user.displayName),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }

@@ -42,6 +42,9 @@ class UserRepository @Inject constructor(
     suspend fun findById(userId: Long): User? =
         userDao.findById(userId)
 
+    suspend fun findByOauthKey(oauthKey: String): User? =
+        userDao.findByOauthKey(oauthKey)
+
     suspend fun getOrCreate(
         oauthKey: String,
         displayName: String,

@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -44,6 +45,9 @@ class UserViewModel @Inject constructor(
     private val _throwable = MutableLiveData<Throwable>()
     val throwable: LiveData<Throwable> get() = _throwable
 
+    private val _needsSetup = MutableStateFlow(false)
+    val needsSetup: StateFlow<Boolean> = _needsSetup.asStateFlow()
+
     private val _signedOut = MutableStateFlow(false)
     val signedOut: StateFlow<Boolean> = _signedOut.asStateFlow()
 
@@ -58,6 +62,25 @@ class UserViewModel @Inject constructor(
         _currentUser.value = user
         if (user != null) {
             _signedOut.value = false
+            _needsSetup.value = false
+        }
+    }
+
+    fun loadActive(oauthKey: String, fallbackOauthKey: String) {
+        viewModelScope.launch {
+            try {
+                val user = userRepository.findByOauthKey(oauthKey)
+                    ?: userRepository.getAll().first().let { all ->
+                        all.firstOrNull { it.oauthKey == fallbackOauthKey } ?: all.firstOrNull()
+                    }
+                if (user != null) {
+                    setCurrentUser(user)
+                } else {
+                    _needsSetup.value = true
+                }
+            } catch (e: Throwable) {
+                _throwable.postValue(e)
+            }
         }
     }
 
@@ -78,6 +101,7 @@ class UserViewModel @Inject constructor(
                 val user = userRepository.getOrCreate(oauthKey, displayName, isChildMode, pinHash)
                 _currentUser.value = user
                 _signedOut.value = false
+                _needsSetup.value = false
                 onLoaded?.invoke(user)
             } catch (e: Throwable) {
                 _throwable.postValue(e)
