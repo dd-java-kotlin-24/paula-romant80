@@ -123,6 +123,39 @@ class UserViewModel @Inject constructor(
         }
     }
 
+    fun transferPrimary(
+        currentPrimary: User,
+        newPrimary: User,
+        deleteCurrent: Boolean,
+        onDone: (() -> Unit)? = null
+    ) {
+        viewModelScope.launch {
+            try {
+                val (promoted, demoted) = userRepository.transferPrimary(
+                    currentPrimary, newPrimary, deleteCurrent
+                )
+                setCurrentUser(demoted ?: promoted)
+                onDone?.invoke()
+            } catch (e: Throwable) {
+                _throwable.postValue(e)
+            }
+        }
+    }
+
+    fun resetAll(onDone: (() -> Unit)? = null) {
+        viewModelScope.launch {
+            try {
+                userRepository.removeAll()
+                _currentUser.value = null
+                _signedOut.value = false
+                _needsSetup.value = true
+                onDone?.invoke()
+            } catch (e: Throwable) {
+                _throwable.postValue(e)
+            }
+        }
+    }
+
     fun deleteUser(user: User, fallback: User?, onDeleted: (() -> Unit)? = null) {
         viewModelScope.launch {
             try {

@@ -15,19 +15,22 @@
  */
 package edu.cnm.deepdive.paula.service
 
+import androidx.room.withTransaction
 import edu.cnm.deepdive.paula.model.dao.UserDao
 import edu.cnm.deepdive.paula.model.entity.User
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
+import java.util.UUID
 
 /**
  * Service repository providing access to user profile persistence operations.
  */
 @Singleton
 class UserRepository @Inject constructor(
-    private val userDao: UserDao
+    private val userDao: UserDao,
+    private val database: PaulaDatabase
 ) {
 
     fun get(userId: Long): Flow<User?> =
@@ -76,5 +79,35 @@ class UserRepository @Inject constructor(
 
     suspend fun remove(user: User): Int =
         userDao.delete(user)
+
+    /**
+     * Makes [newPrimary] the primary profile by swapping oauth keys with [currentPrimary], atomically.
+     * When [deleteCurrent] is true the former primary is deleted afterwards. Returns the updated
+     * (promoted, demoted) profiles; demoted is null if it was deleted.
+     */
+    suspend fun transferPrimary(
+        currentPrimary: User,
+        newPrimary: User,
+        deleteCurrent: Boolean
+    ): Pair<User, User?> =
+        database.withTransaction {
+            val demoted = currentPrimary.copy(oauthKey = UUID.randomUUID().toString())
+            userDao.update(demoted)
+            val promoted = newPrimary.copy(oauthKey = PRIMARY_OAUTH_KEY)
+            userDao.update(promoted)
+            if (deleteCurrent) {
+                userDao.delete(demoted)
+                promoted to null
+            } else {
+                promoted to demoted
+            }
+        }
+
+    suspend fun removeAll(): Int =
+        userDao.deleteAll()
+
+    companion object {
+        const val PRIMARY_OAUTH_KEY = "default"
+    }
 
 }

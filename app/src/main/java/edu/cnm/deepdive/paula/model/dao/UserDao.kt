@@ -39,6 +39,9 @@ interface UserDao {
     @Delete
     suspend fun delete(user: User): Int
 
+    @Query("DELETE FROM user_profile")
+    suspend fun deleteAll(): Int
+
     @Query("SELECT * FROM user_profile WHERE user_id = :userId")
     fun select(userId: Long): Flow<User?>
 
