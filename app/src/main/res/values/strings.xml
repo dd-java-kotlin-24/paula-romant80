@@ -222,4 +222,20 @@
     <string name="action_continue">Continue</string>
     <string name="error_name_required">Please enter your name</string>
     <string name="error_pin_length">PIN must be 4 digits</string>
+    <string name="action_manage_primary">Manage primary account</string>
+    <string name="dialog_manage_primary_title">Manage primary account</string>
+    <string name="manage_primary_handover_stay">Hand over the primary role and stay as a regular profile</string>
+    <string name="manage_primary_handover_leave">Hand over the primary role and delete my profile</string>
+    <string name="manage_primary_delete_all">Delete everything and start over</string>
+    <string name="dialog_choose_new_primary_title">Choose the new primary profile</string>
+    <string name="dialog_set_pin_title">%1$s, set a PIN to accept</string>
+    <string name="dialog_confirm_handover_title">Hand over primary role</string>
+    <string name="dialog_confirm_handover_stay_message">%1$s will become the primary profile. You will stay as a regular profile.</string>
+    <string name="dialog_confirm_handover_leave_message">%1$s will become the primary profile, and your profile and all its habits and tasks will be deleted. This cannot be undone.</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="dialog_reset_all_title">Delete everything?</string>
+    <string name="dialog_reset_all_message">This permanently deletes your profile, every other profile, and all habits and tasks on this device. This cannot be undone.</string>
+    <string name="action_delete_everything">Delete everything</string>
+    <string name="toast_primary_handed_over">%1$s is now the primary profile</string>
+    <string name="toast_all_deleted">All profiles deleted</string>
 </resources>

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.text.InputFilter
 import android.text.InputType
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -541,8 +542,124 @@ class MainActivity : AppCompatActivity() {
                     }
                     .show()
             }
+        } else if (!targetUser.isChildMode) {
+            builder.setNeutralButton(R.string.action_manage_primary) { _, _ ->
+                showManagePrimaryDialog(targetUser)
+            }
         }
         builder.show()
+    }
+
+    private fun showManagePrimaryDialog(primary: User) {
+        val candidates = userViewModel.users.value.filter {
+            it.id != primary.id && !it.isChildMode && !it.oauthKey.contains('@')
+        }
+        val options = mutableListOf<Pair<String, () -> Unit>>()
+        if (candidates.isNotEmpty()) {
+            options += getString(R.string.manage_primary_handover_stay) to {
+                verifyPin(primary) { chooseNewPrimary(primary, candidates, false) }
+            }
+            options += getString(R.string.manage_primary_handover_leave) to {
+                verifyPin(primary) { chooseNewPrimary(primary, candidates, true) }
+            }
+        }
+        options += getString(R.string.manage_primary_delete_all) to {
+            verifyPin(primary) { confirmResetAll() }
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_manage_primary_title)
+            .setItems(options.map { it.first }.toTypedArray()) { _, which -> options[which].second() }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun chooseNewPrimary(primary: User, candidates: List<User>, deleteCurrent: Boolean) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_choose_new_primary_title)
+            .setItems(candidates.map { it.displayName }.toTypedArray()) { _, which ->
+                requireAcceptance(candidates[which]) { accepted ->
+                    confirmHandover(primary, accepted, deleteCurrent)
+                }
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun requireAcceptance(user: User, onAccepted: (User) -> Unit) {
+        if (user.pinHash.isNullOrBlank()) {
+            promptSetPin(user, onAccepted)
+        } else {
+            verifyPin(user) { onAccepted(user) }
+        }
+    }
+
+    private fun promptSetPin(user: User, onSet: (User) -> Unit) {
+        val input = TextInputEditText(this).apply {
+            hint = getString(R.string.hint_enter_pin)
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            filters = arrayOf(InputFilter.LengthFilter(4))
+            setSingleLine()
+        }
+        val container = FrameLayout(this).apply {
+            val paddingH = (24 * resources.displayMetrics.density).toInt()
+            val paddingV = (8 * resources.displayMetrics.density).toInt()
+            setPadding(paddingH, paddingV, paddingH, paddingV)
+            addView(input)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.dialog_set_pin_title, user.displayName))
+            .setView(container)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                val pin = input.text?.toString()?.trim().orEmpty()
+                if (pin.length == 4) {
+                    userViewModel.saveUser(user.copy(pinHash = hashPin(pin))) { saved -> onSet(saved) }
+                } else {
+                    Toast.makeText(this, R.string.error_pin_length, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
+    }
+
+    private fun confirmHandover(primary: User, newPrimary: User, deleteCurrent: Boolean) {
+        val message = if (deleteCurrent) {
+            getString(R.string.dialog_confirm_handover_leave_message, newPrimary.displayName)
+        } else {
+            getString(R.string.dialog_confirm_handover_stay_message, newPrimary.displayName)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_confirm_handover_title)
+            .setMessage(message)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_confirm) { _, _ ->
+                userViewModel.transferPrimary(primary, newPrimary, deleteCurrent) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.toast_primary_handed_over, newPrimary.displayName),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            .show()
+    }
+
+    private fun confirmResetAll() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_reset_all_title)
+            .setMessage(R.string.dialog_reset_all_message)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_delete_everything) { _, _ ->
+                userViewModel.resetAll {
+                    PreferenceManager.getDefaultSharedPreferences(this).edit()
+                        .remove(PREF_ACTIVE_OAUTH_KEY)
+                        .remove(PREF_ACTIVE_DISPLAY_NAME)
+                        .putBoolean(PREF_SIGNED_OUT, false)
+                        .apply()
+                    lifecycleScope.launch { googleAuthManager.signOut() }
+                    Toast.makeText(this, R.string.toast_all_deleted, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
     }
 
     private fun promptForPin(targetUser: User) {
