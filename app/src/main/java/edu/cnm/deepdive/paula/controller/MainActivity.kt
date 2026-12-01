@@ -15,6 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.view.ViewCompat
@@ -577,6 +578,8 @@ class MainActivity : AppCompatActivity() {
             val paddingV = (8 * density).toInt()
             setPadding(paddingH, paddingV, paddingH, paddingV)
         }
+        val highlightBackground = AppCompatResources.getColorStateList(this, R.color.option_button_background)
+        val highlightText = AppCompatResources.getColorStateList(this, R.color.option_button_text)
         lateinit var dialog: androidx.appcompat.app.AlertDialog
         labels.forEachIndexed { index, label ->
             val button = MaterialButton(
@@ -585,6 +588,8 @@ class MainActivity : AppCompatActivity() {
                 text = label
                 isAllCaps = false
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                backgroundTintList = highlightBackground
+                setTextColor(highlightText)
                 setOnClickListener {
                     dialog.dismiss()
                     onPick(index)
