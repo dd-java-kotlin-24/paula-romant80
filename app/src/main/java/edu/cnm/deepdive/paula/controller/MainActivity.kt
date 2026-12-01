@@ -6,8 +6,10 @@ import android.os.Build
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
+import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -356,14 +358,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun showDeleteProfileChooser(admin: User, users: List<User>) {
         val others = users.filter { it.oauthKey != DEFAULT_OAUTH_KEY }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_delete_which_profile_title)
-            .setItems(others.map { it.displayName }.toTypedArray()) { _, which ->
-                val target = others[which]
-                verifyPin(admin) { confirmDeleteProfile(target, admin) }
-            }
-            .setNegativeButton(R.string.action_cancel, null)
-            .show()
+        showOptionsDialog(R.string.dialog_delete_which_profile_title, others.map { it.displayName }) { which ->
+            val target = others[which]
+            verifyPin(admin) { confirmDeleteProfile(target, admin) }
+        }
     }
 
     private fun confirmDeleteProfile(target: User, admin: User) {
@@ -566,23 +564,53 @@ class MainActivity : AppCompatActivity() {
         options += getString(R.string.manage_primary_delete_all) to {
             verifyPin(primary) { confirmResetAll() }
         }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_manage_primary_title)
-            .setItems(options.map { it.first }.toTypedArray()) { _, which -> options[which].second() }
+        showOptionsDialog(R.string.dialog_manage_primary_title, options.map { it.first }) { which ->
+            options[which].second()
+        }
+    }
+
+    private fun showOptionsDialog(titleRes: Int, labels: List<String>, onPick: (Int) -> Unit) {
+        val density = resources.displayMetrics.density
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val paddingH = (24 * density).toInt()
+            val paddingV = (8 * density).toInt()
+            setPadding(paddingH, paddingV, paddingH, paddingV)
+        }
+        lateinit var dialog: androidx.appcompat.app.AlertDialog
+        labels.forEachIndexed { index, label ->
+            val button = MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+            ).apply {
+                text = label
+                isAllCaps = false
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                setOnClickListener {
+                    dialog.dismiss()
+                    onPick(index)
+                }
+            }
+            container.addView(
+                button,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (8 * density).toInt() }
+            )
+        }
+        dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(titleRes)
+            .setView(ScrollView(this).apply { addView(container) })
             .setNegativeButton(R.string.action_cancel, null)
             .show()
     }
 
     private fun chooseNewPrimary(primary: User, candidates: List<User>, deleteCurrent: Boolean) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_choose_new_primary_title)
-            .setItems(candidates.map { it.displayName }.toTypedArray()) { _, which ->
-                requireAcceptance(candidates[which]) { accepted ->
-                    confirmHandover(primary, accepted, deleteCurrent)
-                }
+        showOptionsDialog(R.string.dialog_choose_new_primary_title, candidates.map { it.displayName }) { which ->
+            requireAcceptance(candidates[which]) { accepted ->
+                confirmHandover(primary, accepted, deleteCurrent)
             }
-            .setNegativeButton(R.string.action_cancel, null)
-            .show()
+        }
     }
 
     private fun requireAcceptance(user: User, onAccepted: (User) -> Unit) {
