@@ -212,4 +212,5 @@
     <string name="toast_profile_deleted">Deleted profile: %1$s</string>
     <string name="profile_delete_row">Delete a profile…</string>
     <string name="dialog_delete_which_profile_title">Delete which profile?</string>
+    <string name="sign_in_title">Who\'s using P.A.U.L.A.?</string>
 </resources>

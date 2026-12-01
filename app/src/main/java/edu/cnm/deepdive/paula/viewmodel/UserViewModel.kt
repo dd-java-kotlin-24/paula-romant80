@@ -44,6 +44,9 @@ class UserViewModel @Inject constructor(
     private val _throwable = MutableLiveData<Throwable>()
     val throwable: LiveData<Throwable> get() = _throwable
 
+    private val _signedOut = MutableStateFlow(false)
+    val signedOut: StateFlow<Boolean> = _signedOut.asStateFlow()
+
     val users: StateFlow<List<User>> = userRepository.getAll()
         .stateIn(
             scope = viewModelScope,
@@ -53,6 +56,14 @@ class UserViewModel @Inject constructor(
 
     fun setCurrentUser(user: User?) {
         _currentUser.value = user
+        if (user != null) {
+            _signedOut.value = false
+        }
+    }
+
+    fun signOut() {
+        _currentUser.value = null
+        _signedOut.value = true
     }
 
     fun loadOrCreate(
@@ -66,6 +77,7 @@ class UserViewModel @Inject constructor(
             try {
                 val user = userRepository.getOrCreate(oauthKey, displayName, isChildMode, pinHash)
                 _currentUser.value = user
+                _signedOut.value = false
                 onLoaded?.invoke(user)
             } catch (e: Throwable) {
                 _throwable.postValue(e)

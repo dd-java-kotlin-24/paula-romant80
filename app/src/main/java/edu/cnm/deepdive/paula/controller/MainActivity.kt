@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -24,6 +25,7 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
@@ -35,6 +37,7 @@ import edu.cnm.deepdive.paula.service.GoogleAuthManager
 import edu.cnm.deepdive.paula.service.GoogleAuthManager.GoogleAuthResult
 import edu.cnm.deepdive.paula.viewmodel.UserViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.security.MessageDigest
 import java.util.UUID
@@ -60,13 +63,18 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         if (userViewModel.currentUser.value == null) {
             val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-            val savedOauthKey = prefs.getString(PREF_ACTIVE_OAUTH_KEY, DEFAULT_OAUTH_KEY) ?: DEFAULT_OAUTH_KEY
-            val savedDisplayName = prefs.getString(PREF_ACTIVE_DISPLAY_NAME, DEFAULT_DISPLAY_NAME) ?: DEFAULT_DISPLAY_NAME
-            userViewModel.loadOrCreate(savedOauthKey, savedDisplayName)
+            if (prefs.getBoolean(PREF_SIGNED_OUT, false)) {
+                userViewModel.signOut()
+            } else {
+                val savedOauthKey = prefs.getString(PREF_ACTIVE_OAUTH_KEY, DEFAULT_OAUTH_KEY) ?: DEFAULT_OAUTH_KEY
+                val savedDisplayName = prefs.getString(PREF_ACTIVE_DISPLAY_NAME, DEFAULT_DISPLAY_NAME) ?: DEFAULT_DISPLAY_NAME
+                userViewModel.loadOrCreate(savedOauthKey, savedDisplayName)
+            }
         }
         requestNotificationPermission()
         setupLayout()
         setupNavigation()
+        setupSignInOverlay()
         observeCurrentUser()
         if (savedInstanceState == null) {
             triggerDailyWelcomeGreeting()
@@ -174,6 +182,59 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(userViewModel.signedOut, userViewModel.users) { signedOut, users ->
+                    signedOut to users
+                }.collect { (signedOut, users) ->
+                    prefs.edit().putBoolean(PREF_SIGNED_OUT, signedOut).apply()
+                    binding.signInOverlay.isVisible = signedOut
+                    if (signedOut) {
+                        renderSignInProfiles(users)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun setupSignInOverlay() {
+        binding.signInAddProfile.setOnClickListener { showAddProfileDialog() }
+        binding.signInGoogle.setOnClickListener { handleGoogleSignIn() }
+    }
+
+    private fun renderSignInProfiles(users: List<User>) {
+        binding.signInProfiles.removeAllViews()
+        val gap = (8 * resources.displayMetrics.density).toInt()
+        users.forEach { user ->
+            val button = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = when {
+                    user.isChildMode -> getString(R.string.profile_badge_child, user.displayName)
+                    !user.pinHash.isNullOrBlank() -> getString(R.string.profile_badge_locked, user.displayName)
+                    else -> getString(R.string.profile_badge_standard, user.displayName)
+                }
+                setOnClickListener { selectProfile(user) }
+            }
+            binding.signInProfiles.addView(
+                button,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = gap }
+            )
+        }
+    }
+
+    private fun selectProfile(user: User) {
+        if (!user.pinHash.isNullOrBlank()) {
+            promptForPin(user)
+        } else {
+            userViewModel.setCurrentUser(user)
+            Toast.makeText(
+                this,
+                getString(R.string.toast_profile_switched, user.displayName),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private fun updateToolbarTitle(user: User?) {
@@ -188,6 +249,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val PREF_ACTIVE_OAUTH_KEY = "active_user_oauth_key"
         private const val PREF_ACTIVE_DISPLAY_NAME = "active_user_display_name"
+        private const val PREF_SIGNED_OUT = "signed_out"
         private const val DEFAULT_OAUTH_KEY = "default"
         private const val DEFAULT_DISPLAY_NAME = "Paula User"
     }
