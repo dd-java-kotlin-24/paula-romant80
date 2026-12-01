@@ -268,7 +268,9 @@ class MainActivity : AppCompatActivity() {
                 else -> getString(R.string.profile_badge_standard, user.displayName)
             }
         } + getString(R.string.profile_sign_in_google) +
-            if (canDeleteOthers) listOf(getString(R.string.profile_delete_row)) else emptyList()
+            (if (canDeleteOthers) listOf(getString(R.string.profile_delete_row)) else emptyList()) +
+            (if (currentUser != null) listOf(getString(R.string.profile_sign_out_row)) else emptyList())
+        val signOutIndex = if (currentUser != null) rows.lastIndex else -1
         val names = rows.toTypedArray()
         val currentIndex = users.indexOfFirst { it.id == currentUser?.id }
 
@@ -278,6 +280,11 @@ class MainActivity : AppCompatActivity() {
                 if (which == users.size) {
                     dialog.dismiss()
                     handleGoogleSignIn()
+                    return@setSingleChoiceItems
+                }
+                if (which == signOutIndex && currentUser != null) {
+                    dialog.dismiss()
+                    handleSignOut(currentUser)
                     return@setSingleChoiceItems
                 }
                 if (canDeleteOthers && which == users.size + 1 && currentUser != null) {
@@ -370,6 +377,16 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .show()
+    }
+
+    private fun handleSignOut(user: User) {
+        lifecycleScope.launch {
+            if (user.oauthKey.contains('@')) {
+                googleAuthManager.signOut()
+            }
+            userViewModel.signOut()
+            Toast.makeText(this@MainActivity, R.string.toast_signed_out, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun handleGoogleSignIn() {
