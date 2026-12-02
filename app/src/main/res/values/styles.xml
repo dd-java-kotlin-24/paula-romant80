@@ -1,18 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Base application theme using Material3 without default action bar -->
-  <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
-    <!-- Customize theme colors and attributes here -->
-  </style>
 
-  <!-- Centered Header Typography -->
-  <style name="PaulaTitleText" parent="TextAppearance.Material3.TitleLarge">
-    <item name="android:textStyle">bold</item>
-    <item name="android:letterSpacing">0.08</item>
-  </style>
+    <style name="PaulaTitleText" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
 
-  <style name="PaulaSubtitleText" parent="TextAppearance.Material3.LabelMedium">
-    <item name="android:textStyle">italic</item>
-    <item name="android:letterSpacing">0.02</item>
-  </style>
+    <style name="PaulaSubtitleText" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textStyle">italic</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="colorSurface">#121212</item>
+        <item name="colorSurfaceContainer">#161616</item>
+        <item name="colorPrimary">#D0BCFF</item>
+        <item name="colorOnPrimary">#381E72</item>
+    </style>
+
+    <style name="AppTheme.CrispWhite" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="colorSurface">#F5F5F7</item>
+        <item name="colorSurfaceContainer">#ECECF0</item>
+        <item name="colorPrimary">#6750A4</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+    </style>
+
+    <style name="AppTheme.TwilightPlum" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:colorBackground">#13101C</item>
+        <item name="android:windowBackground">#13101C</item>
+        <item name="colorSurface">#1E192B</item>
+        <item name="colorSurfaceContainer">#251F35</item>
+        <item name="colorPrimary">#D0BCFF</item>
+        <item name="colorOnPrimary">#381E72</item>
+    </style>
+
+    <style name="AppTheme.RoseQuartz" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:colorBackground">#FDF7F9</item>
+        <item name="android:windowBackground">#FDF7F9</item>
+        <item name="colorSurface">#F5EBF0</item>
+        <item name="colorSurfaceContainer">#EFE1E8</item>
+        <item name="colorPrimary">#9E4770</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+    </style>
+
+    <style name="AppTheme.VelvetNoir" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:colorBackground">#0A080C</item>
+        <item name="android:windowBackground">#0A080C</item>
+        <item name="colorSurface">#18131D</item>
+        <item name="colorSurfaceContainer">#201926</item>
+        <item name="colorPrimary">#EFB8C8</item>
+        <item name="colorOnPrimary">#492532</item>
+    </style>
+
 </resources>

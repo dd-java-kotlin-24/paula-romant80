@@ -28,7 +28,7 @@ class DatabaseModule {
             PaulaDatabase.DATABASE_NAME
         )
             .addMigrations(PaulaDatabase.MIGRATION_2_3)
-            .fallbackToDestructiveMigration()
+            .fallbackToDestructiveMigrationFrom(1)
             .build()
 
     @Provides

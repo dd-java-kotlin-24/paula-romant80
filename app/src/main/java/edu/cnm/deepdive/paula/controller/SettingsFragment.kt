@@ -1,6 +1,7 @@
 package edu.cnm.deepdive.paula.controller
 
 import android.os.Bundle
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
@@ -9,6 +10,7 @@ import com.google.android.material.timepicker.TimeFormat
 import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.paula.R
 import edu.cnm.deepdive.paula.service.QuietHoursHelper
+import edu.cnm.deepdive.paula.service.ThemeHelper
 import java.time.LocalTime
 
 @AndroidEntryPoint
@@ -16,6 +18,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.settings, rootKey)
+        findPreference<ListPreference>(ThemeHelper.KEY_APP_THEME)?.setOnPreferenceChangeListener { _, newValue ->
+            PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .edit()
+                .putString(ThemeHelper.KEY_APP_THEME, newValue as? String ?: ThemeHelper.DEFAULT_THEME)
+                .commit()
+            requireActivity().recreate()
+            true
+        }
         setupQuietHoursPreference(
             key = QuietHoursHelper.KEY_QUIET_HOURS_START,
             fallback = LocalTime.of(22, 0),

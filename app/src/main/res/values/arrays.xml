@@ -13,4 +13,20 @@
         <item>sweater</item>
         <item>summer</item>
     </string-array>
+
+    <string-array name="app_theme_entries">
+        <item>Midnight Black</item>
+        <item>Crisp White</item>
+        <item>Twilight Plum</item>
+        <item>Rose Quartz</item>
+        <item>Velvet Noir</item>
+    </string-array>
+
+    <string-array name="app_theme_values">
+        <item>midnight_black</item>
+        <item>crisp_white</item>
+        <item>twilight_plum</item>
+        <item>rose_quartz</item>
+        <item>velvet_noir</item>
+    </string-array>
 </resources>

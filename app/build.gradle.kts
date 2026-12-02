@@ -203,6 +203,11 @@ dependencies {
     }
 }
 
+configurations.configureEach {
+    exclude(group = "de.mannodermaus.junit5", module = "android-test-core-junit6")
+    exclude(group = "de.mannodermaus.junit5", module = "android-test-runner-junit6")
+}
+
 roomDdl {
     source.set(project.file("$projectDir/schemas/edu.cnm.deepdive.paula.service.PaulaDatabase/3.json"))
     destination.set(project.file("$projectDir/../docs/sql/ddl.sql"))

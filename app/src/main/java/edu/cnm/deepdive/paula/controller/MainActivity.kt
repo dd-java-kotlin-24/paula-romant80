@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
+import android.view.MotionEvent
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -39,6 +40,7 @@ import edu.cnm.deepdive.paula.databinding.ActivityMainBinding
 import edu.cnm.deepdive.paula.model.entity.User
 import edu.cnm.deepdive.paula.service.GoogleAuthManager
 import edu.cnm.deepdive.paula.service.GoogleAuthManager.GoogleAuthResult
+import edu.cnm.deepdive.paula.service.PinSecurityHelper
 import edu.cnm.deepdive.paula.viewmodel.UserViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.combine
@@ -58,12 +60,23 @@ class MainActivity : AppCompatActivity() {
 
     private val userViewModel: UserViewModel by viewModels()
     private lateinit var navController: NavController
+    private val profileDialogHelper: ProfileDialogHelper by lazy {
+        ProfileDialogHelper(this, userViewModel, ::verifyPin) {
+            PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .remove(PREF_ACTIVE_OAUTH_KEY)
+                .remove(PREF_ACTIVE_DISPLAY_NAME)
+                .putBoolean(PREF_SIGNED_OUT, false)
+                .apply()
+            lifecycleScope.launch { googleAuthManager.signOut() }
+        }
+    }
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { _ -> }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        edu.cnm.deepdive.paula.service.ThemeHelper.applyTheme(this)
         super.onCreate(savedInstanceState)
         if (userViewModel.currentUser.value == null) {
             val prefs = PreferenceManager.getDefaultSharedPreferences(this)
@@ -83,6 +96,11 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             triggerDailyWelcomeGreeting()
         }
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        HoverHighlightHelper.handleGenericMotionEvent(window.decorView, ev)
+        return super.dispatchGenericMotionEvent(ev)
     }
 
     private fun triggerDailyWelcomeGreeting() {
@@ -222,7 +240,7 @@ class MainActivity : AppCompatActivity() {
                 else -> userViewModel.loadOrCreate(
                     DEFAULT_OAUTH_KEY,
                     name,
-                    pinHash = if (pin.isNotEmpty()) hashPin(pin) else null
+                    pinHash = if (pin.isNotEmpty()) PinSecurityHelper.hashPin(pin) else null
                 ) { user ->
                     Toast.makeText(
                         this,
@@ -359,7 +377,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showDeleteProfileChooser(admin: User, users: List<User>) {
         val others = users.filter { it.oauthKey != DEFAULT_OAUTH_KEY }
-        showOptionsDialog(R.string.dialog_delete_which_profile_title, others.map { it.displayName }) { which ->
+        profileDialogHelper.showOptionsDialog(R.string.dialog_delete_which_profile_title, others.map { it.displayName }) { which ->
             val target = others[which]
             verifyPin(admin) { confirmDeleteProfile(target, admin) }
         }
@@ -402,8 +420,8 @@ class MainActivity : AppCompatActivity() {
             .setTitle(getString(R.string.dialog_enter_own_pin_title, user.displayName))
             .setView(container)
             .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_save) { _, _ ->
-                if (hashPin(input.text?.toString().orEmpty()) == user.pinHash) {
+            .setPositiveButton("Enter") { _, _ ->
+                if (PinSecurityHelper.verifyPin(input.text?.toString().orEmpty(), user.pinHash)) {
                     onVerified()
                 } else {
                     Toast.makeText(this, R.string.error_incorrect_pin, Toast.LENGTH_SHORT).show()
@@ -501,7 +519,7 @@ class MainActivity : AppCompatActivity() {
                 val newName = nameInput.text?.toString()?.trim().orEmpty()
                 val isChild = childCheckBox.isChecked
                 val pin = pinInput.text?.toString()?.trim().orEmpty()
-                val newPinHash = if (isChild) null else if (pin.isNotBlank()) hashPin(pin) else targetUser.pinHash
+                val newPinHash = if (isChild) null else if (pin.isNotBlank()) PinSecurityHelper.hashPin(pin) else targetUser.pinHash
 
                 if (newName.isNotBlank()) {
                     val updatedUser = targetUser.copy(
@@ -543,156 +561,10 @@ class MainActivity : AppCompatActivity() {
             }
         } else if (!targetUser.isChildMode) {
             builder.setNeutralButton(R.string.action_manage_primary) { _, _ ->
-                showManagePrimaryDialog(targetUser)
+                profileDialogHelper.showManagePrimaryDialog(targetUser)
             }
         }
         builder.show()
-    }
-
-    private fun showManagePrimaryDialog(primary: User) {
-        val candidates = userViewModel.users.value.filter {
-            it.id != primary.id && !it.isChildMode && !it.oauthKey.contains('@')
-        }
-        val options = mutableListOf<Pair<String, () -> Unit>>()
-        if (candidates.isNotEmpty()) {
-            options += getString(R.string.manage_primary_handover_stay) to {
-                verifyPin(primary) { chooseNewPrimary(primary, candidates, false) }
-            }
-            options += getString(R.string.manage_primary_handover_leave) to {
-                verifyPin(primary) { chooseNewPrimary(primary, candidates, true) }
-            }
-        }
-        options += getString(R.string.manage_primary_delete_all) to {
-            verifyPin(primary) { confirmResetAll() }
-        }
-        showOptionsDialog(R.string.dialog_manage_primary_title, options.map { it.first }) { which ->
-            options[which].second()
-        }
-    }
-
-    private fun showOptionsDialog(titleRes: Int, labels: List<String>, onPick: (Int) -> Unit) {
-        val density = resources.displayMetrics.density
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            val paddingH = (24 * density).toInt()
-            val paddingV = (8 * density).toInt()
-            setPadding(paddingH, paddingV, paddingH, paddingV)
-        }
-        val highlightBackground = AppCompatResources.getColorStateList(this, R.color.option_button_background)
-        val highlightText = AppCompatResources.getColorStateList(this, R.color.option_button_text)
-        lateinit var dialog: androidx.appcompat.app.AlertDialog
-        labels.forEachIndexed { index, label ->
-            val button = MaterialButton(
-                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle
-            ).apply {
-                text = label
-                isAllCaps = false
-                gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                backgroundTintList = highlightBackground
-                setTextColor(highlightText)
-                setOnClickListener {
-                    dialog.dismiss()
-                    onPick(index)
-                }
-            }
-            container.addView(
-                button,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = (8 * density).toInt() }
-            )
-        }
-        dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(titleRes)
-            .setView(ScrollView(this).apply { addView(container) })
-            .setNegativeButton(R.string.action_cancel, null)
-            .show()
-    }
-
-    private fun chooseNewPrimary(primary: User, candidates: List<User>, deleteCurrent: Boolean) {
-        showOptionsDialog(R.string.dialog_choose_new_primary_title, candidates.map { it.displayName }) { which ->
-            requireAcceptance(candidates[which]) { accepted ->
-                confirmHandover(primary, accepted, deleteCurrent)
-            }
-        }
-    }
-
-    private fun requireAcceptance(user: User, onAccepted: (User) -> Unit) {
-        if (user.pinHash.isNullOrBlank()) {
-            promptSetPin(user, onAccepted)
-        } else {
-            verifyPin(user) { onAccepted(user) }
-        }
-    }
-
-    private fun promptSetPin(user: User, onSet: (User) -> Unit) {
-        val input = TextInputEditText(this).apply {
-            hint = getString(R.string.hint_enter_pin)
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            filters = arrayOf(InputFilter.LengthFilter(4))
-            setSingleLine()
-        }
-        val container = FrameLayout(this).apply {
-            val paddingH = (24 * resources.displayMetrics.density).toInt()
-            val paddingV = (8 * resources.displayMetrics.density).toInt()
-            setPadding(paddingH, paddingV, paddingH, paddingV)
-            addView(input)
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.dialog_set_pin_title, user.displayName))
-            .setView(container)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_save) { _, _ ->
-                val pin = input.text?.toString()?.trim().orEmpty()
-                if (pin.length == 4) {
-                    userViewModel.saveUser(user.copy(pinHash = hashPin(pin))) { saved -> onSet(saved) }
-                } else {
-                    Toast.makeText(this, R.string.error_pin_length, Toast.LENGTH_SHORT).show()
-                }
-            }
-            .show()
-    }
-
-    private fun confirmHandover(primary: User, newPrimary: User, deleteCurrent: Boolean) {
-        val message = if (deleteCurrent) {
-            getString(R.string.dialog_confirm_handover_leave_message, newPrimary.displayName)
-        } else {
-            getString(R.string.dialog_confirm_handover_stay_message, newPrimary.displayName)
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_confirm_handover_title)
-            .setMessage(message)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_confirm) { _, _ ->
-                userViewModel.transferPrimary(primary, newPrimary, deleteCurrent) {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.toast_primary_handed_over, newPrimary.displayName),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-            .show()
-    }
-
-    private fun confirmResetAll() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_reset_all_title)
-            .setMessage(R.string.dialog_reset_all_message)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_delete_everything) { _, _ ->
-                userViewModel.resetAll {
-                    PreferenceManager.getDefaultSharedPreferences(this).edit()
-                        .remove(PREF_ACTIVE_OAUTH_KEY)
-                        .remove(PREF_ACTIVE_DISPLAY_NAME)
-                        .putBoolean(PREF_SIGNED_OUT, false)
-                        .apply()
-                    lifecycleScope.launch { googleAuthManager.signOut() }
-                    Toast.makeText(this, R.string.toast_all_deleted, Toast.LENGTH_SHORT).show()
-                }
-            }
-            .show()
     }
 
     private fun promptForPin(targetUser: User) {
@@ -711,10 +583,17 @@ class MainActivity : AppCompatActivity() {
             .setTitle(getString(R.string.dialog_enter_pin_title) + " (${targetUser.displayName})")
             .setView(container)
             .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_save) { _, _ ->
+            .setPositiveButton("Enter") { _, _ ->
                 val entered = input.text?.toString().orEmpty()
-                if (hashPin(entered) == targetUser.pinHash) {
-                    userViewModel.setCurrentUser(targetUser)
+                if (PinSecurityHelper.verifyPin(entered, targetUser.pinHash)) {
+                    val activeUser = if (PinSecurityHelper.needsUpgrade(targetUser.pinHash)) {
+                        val upgraded = targetUser.copy(pinHash = PinSecurityHelper.hashPin(entered))
+                        userViewModel.saveUser(upgraded)
+                        upgraded
+                    } else {
+                        targetUser
+                    }
+                    userViewModel.setCurrentUser(activeUser)
                     Toast.makeText(
                         this,
                         getString(R.string.toast_profile_switched, targetUser.displayName),
@@ -767,7 +646,7 @@ class MainActivity : AppCompatActivity() {
                 val name = nameInput.text?.toString()?.trim().orEmpty()
                 val isChild = childCheckBox.isChecked
                 val pin = pinInput.text?.toString()?.trim().orEmpty()
-                val pinHash = if (!isChild && pin.isNotBlank()) hashPin(pin) else null
+                val pinHash = if (!isChild && pin.isNotBlank()) PinSecurityHelper.hashPin(pin) else null
 
                 if (name.isNotBlank()) {
                     val existing = userViewModel.users.value.firstOrNull {
@@ -793,10 +672,5 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .show()
-    }
-
-    private fun hashPin(pin: String): String {
-        val bytes = MessageDigest.getInstance("SHA-256").digest(pin.toByteArray())
-        return bytes.joinToString("") { "%02x".format(it) }
     }
 }

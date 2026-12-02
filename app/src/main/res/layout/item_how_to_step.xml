@@ -6,6 +6,8 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="top"
+    android:foreground="@drawable/hover_outline_foreground"
+    android:focusable="true"
     android:layout_marginBottom="12dp">
 
     <TextView
