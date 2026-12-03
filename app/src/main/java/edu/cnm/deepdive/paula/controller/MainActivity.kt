@@ -428,12 +428,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun verifyPin(user: User, onVerified: () -> Unit) {
+        verifyPin(user, null, null, onVerified)
+    }
+
+    private fun verifyPin(
+        user: User,
+        title: String?,
+        hintText: String?,
+        onVerified: () -> Unit
+    ) {
         if (user.pinHash.isNullOrBlank()) {
             onVerified()
             return
         }
         val input = TextInputEditText(this).apply {
-            hint = getString(R.string.hint_enter_pin)
+            hint = hintText ?: getString(R.string.hint_enter_pin)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setSingleLine()
             transformationMethod = PasswordTransformationMethod.getInstance()
@@ -460,17 +469,21 @@ class MainActivity : AppCompatActivity() {
             addView(stack)
         }
         val verifyDialog = MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.dialog_enter_own_pin_title, user.displayName))
+            .setTitle(title ?: getString(R.string.dialog_enter_own_pin_title, user.displayName))
             .setView(container)
             .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton("Enter") { _, _ ->
-                if (PinSecurityHelper.verifyPin(input.text?.toString().orEmpty(), user.pinHash)) {
-                    onVerified()
-                } else {
-                    Toast.makeText(this, R.string.error_incorrect_pin, Toast.LENGTH_SHORT).show()
-                }
-            }
+            .setPositiveButton("Enter", null)
             .show()
+        verifyDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            if (PinSecurityHelper.verifyPin(input.text?.toString().orEmpty(), user.pinHash)) {
+                verifyDialog.dismiss()
+                onVerified()
+            } else {
+                input.error = getString(R.string.error_incorrect_pin)
+                input.text = null
+                input.requestFocus()
+            }
+        }
         forgotInVerify?.setOnClickListener {
             verifyDialog.dismiss()
             PinRecoveryHelper.showRecoverPinDialog(this, user) {
@@ -688,7 +701,11 @@ class MainActivity : AppCompatActivity() {
                 }
                 dialog.dismiss()
                 if (isPrimary && pin.isNotBlank() && !targetUser.pinHash.isNullOrBlank()) {
-                    verifyPin(targetUser) { commitSave() }
+                    verifyPin(
+                        user = targetUser,
+                        title = getString(R.string.dialog_verify_current_pin_title),
+                        hintText = getString(R.string.hint_current_pin)
+                    ) { commitSave() }
                 } else {
                     commitSave()
                 }

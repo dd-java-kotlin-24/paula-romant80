@@ -209,6 +209,8 @@
     <string name="profile_google_default_name">Google User</string>
     <string name="toast_signed_in_as">Signed in as %1$s</string>
     <string name="dialog_enter_own_pin_title">%1$s, enter your PIN to continue</string>
+    <string name="dialog_verify_current_pin_title">Enter current PIN</string>
+    <string name="hint_current_pin">Current 4-digit PIN</string>
     <string name="toast_profile_deleted">Deleted profile: %1$s</string>
     <string name="profile_delete_row">Delete a profile…</string>
     <string name="dialog_delete_which_profile_title">Delete which profile?</string>
