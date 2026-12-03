@@ -94,7 +94,7 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
             binding.btnWatchYoutube.visibility = View.VISIBLE
             binding.btnWatchYoutube.setText(R.string.action_search_youtube)
             binding.btnWatchYoutube.setOnClickListener {
-                launchExternalYouTube(guide.searchKeywords, null)
+                launchExternalYouTube(taskTitle.ifBlank { guide.searchKeywords }, null)
             }
             binding.btnLinkCustomVideo.setText(R.string.action_link_custom_video)
             binding.btnLinkCustomVideo.visibility = View.VISIBLE
@@ -172,12 +172,8 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
             Uri.parse("https://www.youtube.com/results?search_query=${Uri.encode(keywords)}")
         }
 
-        val appIntent = if (customUrl.isNullOrBlank()) {
-            Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:results?search_query=${Uri.encode(keywords)}"))
-        } else {
-            Intent(Intent.ACTION_VIEW, targetUri).apply {
-                setPackage("com.google.android.youtube")
-            }
+        val appIntent = Intent(Intent.ACTION_VIEW, targetUri).apply {
+            setPackage("com.google.android.youtube")
         }
 
         val webIntent = Intent(Intent.ACTION_VIEW, targetUri)
