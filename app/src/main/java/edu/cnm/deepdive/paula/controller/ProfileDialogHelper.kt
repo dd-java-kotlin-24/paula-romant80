@@ -109,37 +109,26 @@ class ProfileDialogHelper(
     }
 
     fun promptSetPin(user: User, onSet: (User) -> Unit = {}, required: Boolean = false) {
-        val input = TextInputEditText(activity).apply {
-            hint = activity.getString(R.string.hint_enter_pin)
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            filters = arrayOf(InputFilter.LengthFilter(4))
-            setSingleLine()
-            transformationMethod = PasswordTransformationMethod.getInstance()
-        }
+        val (inputLayout, input) = DialogInputHelper.createOutlinedInput(
+            context = activity,
+            hintText = activity.getString(R.string.hint_enter_pin),
+            isPin = true
+        )
         val container = FrameLayout(activity).apply {
             val paddingH = (24 * activity.resources.displayMetrics.density).toInt()
             val paddingV = (8 * activity.resources.displayMetrics.density).toInt()
             setPadding(paddingH, paddingV, paddingH, paddingV)
-            addView(input)
+            addView(inputLayout)
         }
         val builder = MaterialAlertDialogBuilder(activity)
             .setTitle(activity.getString(R.string.dialog_set_pin_title, user.displayName))
             .setView(container)
             .setCancelable(!required)
-            .setNeutralButton("Show PIN", null)
             .setPositiveButton(R.string.action_save, null)
         if (!required) {
             builder.setNegativeButton(R.string.action_cancel, null)
         }
         val dialog = builder.show()
-        var pinVisible = false
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { button ->
-            pinVisible = !pinVisible
-            input.transformationMethod =
-                if (pinVisible) null else PasswordTransformationMethod.getInstance()
-            input.setSelection(input.text?.length ?: 0)
-            (button as? android.widget.Button)?.text = if (pinVisible) "Hide PIN" else "Show PIN"
-        }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val pin = input.text?.toString()?.trim().orEmpty()
             if (pin.length == 4) {
@@ -148,7 +137,7 @@ class ProfileDialogHelper(
                     onSet(saved)
                 }
             } else {
-                input.error = activity.getString(R.string.error_pin_length)
+                inputLayout.error = activity.getString(R.string.error_pin_length)
             }
         }
     }

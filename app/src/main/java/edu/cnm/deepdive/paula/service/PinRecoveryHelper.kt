@@ -16,7 +16,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputEditText
+import edu.cnm.deepdive.paula.R
+import edu.cnm.deepdive.paula.controller.DialogInputHelper
 import edu.cnm.deepdive.paula.model.entity.User
 
 object PinRecoveryHelper {
@@ -84,17 +85,18 @@ object PinRecoveryHelper {
             )
         }
 
-        val questionInput = TextInputEditText(activity).apply {
-            hint = "Recovery question (e.g. First pet?)"
-        }
-        val answerInput = TextInputEditText(activity).apply {
-            hint = "Secret answer"
-            transformationMethod = PasswordTransformationMethod.getInstance()
-            setSingleLine()
-        }
+        val (questionLayout, questionInput) = DialogInputHelper.createOutlinedInput(
+            context = activity,
+            hintText = activity.getString(R.string.hint_recovery_question)
+        )
+        val (answerLayout, answerInput) = DialogInputHelper.createOutlinedInput(
+            context = activity,
+            hintText = activity.getString(R.string.hint_recovery_answer),
+            isPassword = true
+        )
 
-        layout.addView(questionInput)
-        layout.addView(answerInput)
+        layout.addView(questionLayout)
+        layout.addView(answerLayout)
 
         val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle("Set up PIN recovery")
@@ -161,14 +163,14 @@ object PinRecoveryHelper {
             textSize = 16f
         }
 
-        val answerInput = TextInputEditText(activity).apply {
-            hint = "Answer"
-            transformationMethod = PasswordTransformationMethod.getInstance()
-            setSingleLine()
-        }
+        val (answerLayout, answerInput) = DialogInputHelper.createOutlinedInput(
+            context = activity,
+            hintText = activity.getString(R.string.hint_recovery_answer),
+            isPassword = true
+        )
 
         layout.addView(questionView)
-        layout.addView(answerInput)
+        layout.addView(answerLayout)
 
         val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle("Recover PIN")

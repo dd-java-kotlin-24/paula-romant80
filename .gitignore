@@ -116,3 +116,4 @@ db/
 ### Local-only files ###
 
 PAULA_Avatar_Demo.html
+*.log
