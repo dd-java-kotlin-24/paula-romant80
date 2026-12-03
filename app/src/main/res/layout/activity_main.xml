@@ -209,7 +209,8 @@
             android:layout_marginStart="24dp"
             android:layout_marginTop="12dp"
             android:layout_marginEnd="24dp"
-            android:hint="@string/hint_welcome_pin">
+            android:hint="@string/hint_welcome_pin"
+            app:endIconMode="password_toggle">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/welcome_pin"
@@ -228,6 +229,16 @@
             android:layout_marginTop="24dp"
             android:layout_marginEnd="24dp"
             android:text="@string/action_continue" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/welcome_google_sign_in"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="24dp"
+            android:text="Sign in with Google" />
 
     </LinearLayout>
 

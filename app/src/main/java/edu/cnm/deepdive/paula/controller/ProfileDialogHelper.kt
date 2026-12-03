@@ -2,6 +2,7 @@ package edu.cnm.deepdive.paula.controller
 
 import android.text.InputFilter
 import android.text.InputType
+import android.text.method.PasswordTransformationMethod
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -107,12 +108,13 @@ class ProfileDialogHelper(
         }
     }
 
-    private fun promptSetPin(user: User, onSet: (User) -> Unit) {
+    fun promptSetPin(user: User, onSet: (User) -> Unit = {}, required: Boolean = false) {
         val input = TextInputEditText(activity).apply {
             hint = activity.getString(R.string.hint_enter_pin)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             filters = arrayOf(InputFilter.LengthFilter(4))
             setSingleLine()
+            transformationMethod = PasswordTransformationMethod.getInstance()
         }
         val container = FrameLayout(activity).apply {
             val paddingH = (24 * activity.resources.displayMetrics.density).toInt()
@@ -120,21 +122,35 @@ class ProfileDialogHelper(
             setPadding(paddingH, paddingV, paddingH, paddingV)
             addView(input)
         }
-        MaterialAlertDialogBuilder(activity)
+        val builder = MaterialAlertDialogBuilder(activity)
             .setTitle(activity.getString(R.string.dialog_set_pin_title, user.displayName))
             .setView(container)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_save) { _, _ ->
-                val pin = input.text?.toString()?.trim().orEmpty()
-                if (pin.length == 4) {
-                    userViewModel.saveUser(user.copy(pinHash = PinSecurityHelper.hashPin(pin))) { saved ->
-                        onSet(saved)
-                    }
-                } else {
-                    Toast.makeText(activity, R.string.error_pin_length, Toast.LENGTH_SHORT).show()
+            .setCancelable(!required)
+            .setNeutralButton("Show PIN", null)
+            .setPositiveButton(R.string.action_save, null)
+        if (!required) {
+            builder.setNegativeButton(R.string.action_cancel, null)
+        }
+        val dialog = builder.show()
+        var pinVisible = false
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { button ->
+            pinVisible = !pinVisible
+            input.transformationMethod =
+                if (pinVisible) null else PasswordTransformationMethod.getInstance()
+            input.setSelection(input.text?.length ?: 0)
+            (button as? android.widget.Button)?.text = if (pinVisible) "Hide PIN" else "Show PIN"
+        }
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val pin = input.text?.toString()?.trim().orEmpty()
+            if (pin.length == 4) {
+                dialog.dismiss()
+                userViewModel.saveUser(user.copy(pinHash = PinSecurityHelper.hashPin(pin))) { saved ->
+                    onSet(saved)
                 }
+            } else {
+                input.error = activity.getString(R.string.error_pin_length)
             }
-            .show()
+        }
     }
 
     private fun confirmHandover(primary: User, newPrimary: User, deleteCurrent: Boolean) {

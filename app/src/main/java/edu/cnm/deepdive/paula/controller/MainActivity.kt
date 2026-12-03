@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
+import android.text.method.PasswordTransformationMethod
 import android.view.MotionEvent
 import android.view.Gravity
 import android.widget.FrameLayout
@@ -40,6 +41,7 @@ import edu.cnm.deepdive.paula.databinding.ActivityMainBinding
 import edu.cnm.deepdive.paula.model.entity.User
 import edu.cnm.deepdive.paula.service.GoogleAuthManager
 import edu.cnm.deepdive.paula.service.GoogleAuthManager.GoogleAuthResult
+import edu.cnm.deepdive.paula.service.PinRecoveryHelper
 import edu.cnm.deepdive.paula.service.PinSecurityHelper
 import edu.cnm.deepdive.paula.viewmodel.UserViewModel
 import javax.inject.Inject
@@ -67,6 +69,7 @@ class MainActivity : AppCompatActivity() {
                 .remove(PREF_ACTIVE_DISPLAY_NAME)
                 .putBoolean(PREF_SIGNED_OUT, false)
                 .apply()
+            PinRecoveryHelper.clearAll(this)
             lifecycleScope.launch { googleAuthManager.signOut() }
         }
     }
@@ -227,6 +230,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupWelcomeOverlay() {
+        binding.welcomePin.transformationMethod = PasswordTransformationMethod.getInstance()
+        binding.welcomeGoogleSignIn.setOnClickListener { handleGoogleSignIn() }
         binding.welcomeContinue.setOnClickListener {
             val name = binding.welcomeName.text?.toString()?.trim().orEmpty()
             val pin = binding.welcomePin.text?.toString()?.trim().orEmpty()
@@ -247,13 +252,25 @@ class MainActivity : AppCompatActivity() {
                         getString(R.string.toast_profile_switched, user.displayName),
                         Toast.LENGTH_SHORT
                     ).show()
+                    if (pin.isNotEmpty() && !PinRecoveryHelper.hasRecovery(this, user.oauthKey)) {
+                        PinRecoveryHelper.showSetupRecoveryDialog(this, user, required = true)
+                    }
                 }
             }
         }
     }
 
     private fun setupSignInOverlay() {
-        binding.signInAddProfile.setOnClickListener { showAddProfileDialog() }
+        binding.signInAddProfile.setOnClickListener {
+            val primary = userViewModel.users.value.firstOrNull {
+                isPrimaryProfile(it, userViewModel.users.value) && !it.pinHash.isNullOrBlank()
+            }
+            if (primary != null) {
+                verifyPin(primary) { showAddProfileDialog() }
+            } else {
+                showAddProfileDialog()
+            }
+        }
         binding.signInGoogle.setOnClickListener { handleGoogleSignIn() }
     }
 
@@ -313,9 +330,8 @@ class MainActivity : AppCompatActivity() {
         val users = userViewModel.users.value
         val currentUser = userViewModel.currentUser.value
         val canDeleteOthers = currentUser != null &&
-            currentUser.oauthKey == DEFAULT_OAUTH_KEY &&
-            !currentUser.isChildMode &&
-            users.any { it.oauthKey != DEFAULT_OAUTH_KEY }
+            isPrimaryProfile(currentUser, users) &&
+            users.any { it.id != currentUser.id }
         val rows = users.map { user ->
             when {
                 user.isChildMode -> getString(R.string.profile_badge_child, user.displayName)
@@ -339,7 +355,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (which == signOutIndex && currentUser != null) {
                     dialog.dismiss()
-                    handleSignOut(currentUser)
+                    requireParentPinIfChildLocked { handleSignOut(currentUser) }
                     return@setSingleChoiceItems
                 }
                 if (canDeleteOthers && which == users.size + 1 && currentUser != null) {
@@ -352,20 +368,25 @@ class MainActivity : AppCompatActivity() {
                     if (!selectedUser.pinHash.isNullOrBlank()) {
                         promptForPin(selectedUser)
                     } else {
-                        userViewModel.setCurrentUser(selectedUser)
-                        Toast.makeText(
-                            this,
-                            getString(R.string.toast_profile_switched, selectedUser.displayName),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        requireParentPinIfChildLocked {
+                            userViewModel.setCurrentUser(selectedUser)
+                            Toast.makeText(
+                                this,
+                                getString(R.string.toast_profile_switched, selectedUser.displayName),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                 }
                 dialog.dismiss()
             }
-            .setNeutralButton(R.string.action_add_profile) { _, _ ->
+            .setNegativeButton(R.string.action_cancel, null)
+
+        if (currentUser != null && isPrimaryProfile(currentUser, users)) {
+            builder.setNeutralButton(R.string.action_add_profile) { _, _ ->
                 showAddProfileDialog()
             }
-            .setNegativeButton(R.string.action_cancel, null)
+        }
 
         if (currentUser != null) {
             builder.setPositiveButton(R.string.action_edit_profile) { _, _ ->
@@ -375,8 +396,14 @@ class MainActivity : AppCompatActivity() {
         builder.show()
     }
 
+    private fun isPrimaryProfile(user: User, users: List<User>): Boolean =
+        !user.isChildMode && (
+            user.oauthKey == DEFAULT_OAUTH_KEY ||
+                (users.none { it.oauthKey == DEFAULT_OAUTH_KEY } && user.id == users.minOfOrNull { it.id })
+            )
+
     private fun showDeleteProfileChooser(admin: User, users: List<User>) {
-        val others = users.filter { it.oauthKey != DEFAULT_OAUTH_KEY }
+        val others = users.filter { it.id != admin.id }
         profileDialogHelper.showOptionsDialog(R.string.dialog_delete_which_profile_title, others.map { it.displayName }) { which ->
             val target = others[which]
             verifyPin(admin) { confirmDeleteProfile(target, admin) }
@@ -409,14 +436,30 @@ class MainActivity : AppCompatActivity() {
             hint = getString(R.string.hint_enter_pin)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setSingleLine()
+            transformationMethod = PasswordTransformationMethod.getInstance()
         }
+        val canRecoverInVerify = isPrimaryProfile(user, userViewModel.users.value) &&
+            PinRecoveryHelper.hasRecovery(this, user.oauthKey)
+        val forgotInVerify = if (canRecoverInVerify) {
+            com.google.android.material.button.MaterialButton(
+                this, null, androidx.appcompat.R.attr.borderlessButtonStyle
+            ).apply {
+                text = "Forgot PIN?"
+                isAllCaps = false
+            }
+        } else null
         val container = FrameLayout(this).apply {
             val paddingH = (24 * resources.displayMetrics.density).toInt()
             val paddingV = (8 * resources.displayMetrics.density).toInt()
             setPadding(paddingH, paddingV, paddingH, paddingV)
-            addView(input)
+            val stack = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(input)
+                forgotInVerify?.let { addView(it) }
+            }
+            addView(stack)
         }
-        MaterialAlertDialogBuilder(this)
+        val verifyDialog = MaterialAlertDialogBuilder(this)
             .setTitle(getString(R.string.dialog_enter_own_pin_title, user.displayName))
             .setView(container)
             .setNegativeButton(R.string.action_cancel, null)
@@ -428,13 +471,31 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .show()
+        forgotInVerify?.setOnClickListener {
+            verifyDialog.dismiss()
+            PinRecoveryHelper.showRecoverPinDialog(this, user) {
+                profileDialogHelper.promptSetPin(user, required = true)
+            }
+        }
+    }
+
+    private fun requireParentPinIfChildLocked(onAuthorized: () -> Unit) {
+        val current = userViewModel.currentUser.value
+        if (current?.isChildMode == true) {
+            val parent = userViewModel.users.value.firstOrNull {
+                isPrimaryProfile(it, userViewModel.users.value) && !it.pinHash.isNullOrBlank()
+            }
+            if (parent != null) {
+                verifyPin(parent) { onAuthorized() }
+                return
+            }
+        }
+        onAuthorized()
     }
 
     private fun handleSignOut(user: User) {
         lifecycleScope.launch {
-            if (user.oauthKey.contains('@')) {
-                googleAuthManager.signOut()
-            }
+            googleAuthManager.signOut()
             userViewModel.signOut()
             Toast.makeText(this@MainActivity, R.string.toast_signed_out, Toast.LENGTH_SHORT).show()
         }
@@ -457,17 +518,24 @@ class MainActivity : AppCompatActivity() {
                             ).show()
                         }
                     } else {
-                        val newUser = User(
-                            oauthKey = result.id,
-                            displayName = result.displayName ?: getString(R.string.profile_google_default_name)
-                        )
-                        userViewModel.saveUser(newUser) { saved ->
-                            userViewModel.setCurrentUser(saved)
+                        val displayName = result.displayName ?: getString(R.string.profile_google_default_name)
+                        userViewModel.loadOrCreate(result.id, displayName) { saved ->
                             Toast.makeText(
                                 this@MainActivity,
                                 getString(R.string.toast_signed_in_as, saved.displayName),
                                 Toast.LENGTH_SHORT
                             ).show()
+                            if (saved.pinHash.isNullOrBlank()) {
+                                profileDialogHelper.promptSetPin(
+                                    saved,
+                                    onSet = { updated ->
+                                        if (!PinRecoveryHelper.hasRecovery(this@MainActivity, updated.oauthKey)) {
+                                            PinRecoveryHelper.showSetupRecoveryDialog(this@MainActivity, updated, required = true)
+                                        }
+                                    },
+                                    required = true
+                                )
+                            }
                         }
                     }
                 }
@@ -485,21 +553,61 @@ class MainActivity : AppCompatActivity() {
             setText(targetUser.displayName)
             setSingleLine()
         }
+        val activeUser = userViewModel.currentUser.value
+        val isPrimary = isPrimaryProfile(targetUser, userViewModel.users.value)
+        val activeIsPrimary = activeUser != null && isPrimaryProfile(activeUser, userViewModel.users.value)
+        val canChangeChildMode = !isPrimary && activeIsPrimary
         val childCheckBox = MaterialCheckBox(this).apply {
             setText(R.string.checkbox_child_profile)
-            isChecked = targetUser.isChildMode
+            isChecked = if (isPrimary) false else targetUser.isChildMode
+            isEnabled = canChangeChildMode
+            visibility = if (canChangeChildMode) android.view.View.VISIBLE else android.view.View.GONE
         }
         val pinInput = TextInputEditText(this).apply {
-            hint = getString(R.string.hint_profile_pin)
+            hint = if (targetUser.pinHash.isNullOrBlank()) {
+                getString(R.string.hint_profile_pin)
+            } else {
+                "New 4-digit PIN"
+            }
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setSingleLine()
+            transformationMethod = PasswordTransformationMethod.getInstance()
         }
 
-        pinInput.visibility = if (targetUser.isChildMode) android.view.View.GONE else android.view.View.VISIBLE
+        val canEditPin = isPrimary || activeIsPrimary || !targetUser.isChildMode
+        pinInput.visibility = if (canEditPin) android.view.View.VISIBLE else android.view.View.GONE
 
-        childCheckBox.setOnCheckedChangeListener { _, isChecked ->
-            pinInput.visibility = if (isChecked) android.view.View.GONE else android.view.View.VISIBLE
+        val pinHelpLabel = if (isPrimary && !targetUser.pinHash.isNullOrBlank()) {
+            android.widget.TextView(this).apply {
+                text = "Change PIN (requires current PIN, or tap Forgot PIN?):"
+                textSize = 12f
+                alpha = 0.75f
+                setPadding(0, (8 * resources.displayMetrics.density).toInt(), 0, 0)
+            }
+        } else null
+        val forgotInEditButton = if (isPrimary && !targetUser.pinHash.isNullOrBlank() &&
+            PinRecoveryHelper.hasRecovery(this, targetUser.oauthKey)
+        ) {
+            com.google.android.material.button.MaterialButton(
+                this, null, androidx.appcompat.R.attr.borderlessButtonStyle
+            ).apply {
+                text = "Forgot PIN?"
+                isAllCaps = false
+            }
+        } else null
+        val otherUsers = userViewModel.users.value.filter { it.id != targetUser.id }
+        val saveButton = com.google.android.material.button.MaterialButton(this).apply {
+            setText(R.string.action_save)
+            isAllCaps = false
         }
+        val editOtherButton = if (isPrimary && otherUsers.isNotEmpty()) {
+            com.google.android.material.button.MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+            ).apply {
+                text = "Edit another profile"
+                isAllCaps = false
+            }
+        } else null
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -508,36 +616,19 @@ class MainActivity : AppCompatActivity() {
             setPadding(paddingH, paddingV, paddingH, paddingV)
             addView(nameInput)
             addView(childCheckBox)
+            pinHelpLabel?.let { addView(it) }
             addView(pinInput)
+            forgotInEditButton?.let { addView(it) }
+            addView(saveButton)
+            editOtherButton?.let { addView(it) }
         }
 
         val builder = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.dialog_edit_profile_title)
             .setView(container)
             .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_save) { _, _ ->
-                val newName = nameInput.text?.toString()?.trim().orEmpty()
-                val isChild = childCheckBox.isChecked
-                val pin = pinInput.text?.toString()?.trim().orEmpty()
-                val newPinHash = if (isChild) null else if (pin.isNotBlank()) PinSecurityHelper.hashPin(pin) else targetUser.pinHash
 
-                if (newName.isNotBlank()) {
-                    val updatedUser = targetUser.copy(
-                        displayName = newName,
-                        isChildMode = isChild,
-                        pinHash = newPinHash
-                    )
-                    userViewModel.saveUser(updatedUser) {
-                        Toast.makeText(
-                            this,
-                            getString(R.string.toast_profile_updated, updatedUser.displayName),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-            }
-
-        if (targetUser.oauthKey != DEFAULT_OAUTH_KEY) {
+        if (!isPrimary) {
             builder.setNeutralButton(R.string.action_delete) { _, _ ->
                 val users = userViewModel.users.value
                 val fallback = users.firstOrNull { it.oauthKey == DEFAULT_OAUTH_KEY }
@@ -564,7 +655,60 @@ class MainActivity : AppCompatActivity() {
                 profileDialogHelper.showManagePrimaryDialog(targetUser)
             }
         }
-        builder.show()
+        val dialog = builder.show()
+        saveButton.setOnClickListener {
+            val newName = nameInput.text?.toString()?.trim().orEmpty()
+            val isChild = childCheckBox.isChecked
+            val pin = pinInput.text?.toString()?.trim().orEmpty()
+            val newPinHash = if (!canEditPin) {
+                targetUser.pinHash
+            } else if (pin.isNotBlank()) {
+                PinSecurityHelper.hashPin(pin)
+            } else {
+                targetUser.pinHash
+            }
+
+            if (newName.isNotBlank()) {
+                val updatedUser = targetUser.copy(
+                    displayName = newName,
+                    isChildMode = isChild,
+                    pinHash = newPinHash
+                )
+                val commitSave = {
+                    userViewModel.saveUser(updatedUser) {
+                        Toast.makeText(
+                            this,
+                            getString(R.string.toast_profile_updated, updatedUser.displayName),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        if (isPrimary && !newPinHash.isNullOrBlank() && !PinRecoveryHelper.hasRecovery(this, updatedUser.oauthKey)) {
+                            PinRecoveryHelper.showSetupRecoveryDialog(this, updatedUser, required = true)
+                        }
+                    }
+                }
+                dialog.dismiss()
+                if (isPrimary && pin.isNotBlank() && !targetUser.pinHash.isNullOrBlank()) {
+                    verifyPin(targetUser) { commitSave() }
+                } else {
+                    commitSave()
+                }
+            }
+        }
+        forgotInEditButton?.setOnClickListener {
+            dialog.dismiss()
+            PinRecoveryHelper.showRecoverPinDialog(this, targetUser) {
+                profileDialogHelper.promptSetPin(targetUser, required = true)
+            }
+        }
+        editOtherButton?.setOnClickListener {
+            dialog.dismiss()
+            profileDialogHelper.showOptionsDialog(
+                R.string.dialog_edit_profile_title,
+                otherUsers.map { it.displayName }
+            ) { which ->
+                showEditProfileDialog(otherUsers[which])
+            }
+        }
     }
 
     private fun promptForPin(targetUser: User) {
@@ -572,42 +716,96 @@ class MainActivity : AppCompatActivity() {
             hint = getString(R.string.hint_enter_pin)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setSingleLine()
+            transformationMethod = PasswordTransformationMethod.getInstance()
         }
+        val canRecoverWithSecret = isPrimaryProfile(targetUser, userViewModel.users.value) &&
+            PinRecoveryHelper.hasRecovery(this, targetUser.oauthKey)
+        val forgotButton = if (canRecoverWithSecret) {
+            com.google.android.material.button.MaterialButton(
+                this, null, androidx.appcompat.R.attr.borderlessButtonStyle
+            ).apply {
+                text = "Forgot PIN?"
+                isAllCaps = false
+            }
+        } else null
         val container = FrameLayout(this).apply {
             val paddingH = (24 * resources.displayMetrics.density).toInt()
             val paddingV = (8 * resources.displayMetrics.density).toInt()
             setPadding(paddingH, paddingV, paddingH, paddingV)
-            addView(input)
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.dialog_enter_pin_title) + " (${targetUser.displayName})")
-            .setView(container)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton("Enter") { _, _ ->
-                val entered = input.text?.toString().orEmpty()
-                if (PinSecurityHelper.verifyPin(entered, targetUser.pinHash)) {
-                    val activeUser = if (PinSecurityHelper.needsUpgrade(targetUser.pinHash)) {
-                        val upgraded = targetUser.copy(pinHash = PinSecurityHelper.hashPin(entered))
-                        userViewModel.saveUser(upgraded)
-                        upgraded
-                    } else {
-                        targetUser
-                    }
-                    userViewModel.setCurrentUser(activeUser)
-                    Toast.makeText(
-                        this,
-                        getString(R.string.toast_profile_switched, targetUser.displayName),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                } else {
-                    Toast.makeText(
-                        this,
-                        R.string.error_incorrect_pin,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+            val stack = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(input)
+                forgotButton?.let { addView(it) }
             }
+            addView(stack)
+        }
+        val primaryUser = if (targetUser.isChildMode) {
+            userViewModel.users.value.firstOrNull {
+                isPrimaryProfile(it, userViewModel.users.value) && !it.pinHash.isNullOrBlank()
+            }
+        } else null
+        val title = if (primaryUser != null) {
+            "Enter PIN (${targetUser.displayName}) or Primary PIN"
+        } else {
+            getString(R.string.dialog_enter_pin_title) + " (${targetUser.displayName})"
+        }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setView(container)
+            .setNeutralButton(" ", null)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton("Enter", null)
             .show()
+        val errorButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).apply {
+            isEnabled = false
+            setTextColor(android.graphics.Color.RED)
+        }
+        forgotButton?.setOnClickListener {
+            dialog.dismiss()
+            PinRecoveryHelper.showRecoverPinDialog(this, targetUser) {
+                profileDialogHelper.promptSetPin(
+                    targetUser,
+                    onSet = { updated ->
+                        userViewModel.setCurrentUser(updated)
+                        Toast.makeText(
+                            this,
+                            getString(R.string.toast_profile_switched, updated.displayName),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    required = true
+                )
+            }
+        }
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val entered = input.text?.toString().orEmpty()
+            val matchesTarget = PinSecurityHelper.verifyPin(entered, targetUser.pinHash)
+            val matchesPrimary = primaryUser != null && PinSecurityHelper.verifyPin(entered, primaryUser.pinHash)
+            if (matchesTarget || matchesPrimary) {
+                dialog.dismiss()
+                val activeUser = if (matchesTarget && PinSecurityHelper.needsUpgrade(targetUser.pinHash)) {
+                    val upgraded = targetUser.copy(pinHash = PinSecurityHelper.hashPin(entered))
+                    userViewModel.saveUser(upgraded)
+                    upgraded
+                } else {
+                    targetUser
+                }
+                userViewModel.setCurrentUser(activeUser)
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_profile_switched, targetUser.displayName),
+                    Toast.LENGTH_SHORT
+                ).show()
+                if (isPrimaryProfile(activeUser, userViewModel.users.value) &&
+                    !PinRecoveryHelper.hasRecovery(this, activeUser.oauthKey)
+                ) {
+                    PinRecoveryHelper.showSetupRecoveryDialog(this, activeUser, required = true)
+                }
+            } else {
+                errorButton.text = getString(R.string.error_incorrect_pin)
+                input.text?.clear()
+            }
+        }
     }
 
     private fun showAddProfileDialog() {
@@ -622,10 +820,7 @@ class MainActivity : AppCompatActivity() {
             hint = getString(R.string.hint_profile_pin)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setSingleLine()
-        }
-
-        childCheckBox.setOnCheckedChangeListener { _, isChecked ->
-            pinInput.visibility = if (isChecked) android.view.View.GONE else android.view.View.VISIBLE
+            transformationMethod = PasswordTransformationMethod.getInstance()
         }
 
         val container = LinearLayout(this).apply {
@@ -646,7 +841,7 @@ class MainActivity : AppCompatActivity() {
                 val name = nameInput.text?.toString()?.trim().orEmpty()
                 val isChild = childCheckBox.isChecked
                 val pin = pinInput.text?.toString()?.trim().orEmpty()
-                val pinHash = if (!isChild && pin.isNotBlank()) PinSecurityHelper.hashPin(pin) else null
+                val pinHash = if (pin.isNotBlank()) PinSecurityHelper.hashPin(pin) else null
 
                 if (name.isNotBlank()) {
                     val existing = userViewModel.users.value.firstOrNull {

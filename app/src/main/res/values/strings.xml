@@ -197,7 +197,7 @@
 
     <!-- Child Profile & Family Tablet Strings -->
     <string name="checkbox_child_profile">Child Profile (Safe Mode)</string>
-    <string name="hint_profile_pin">Optional 4-digit PIN (for parent profile)</string>
+    <string name="hint_profile_pin">4-digit PIN</string>
     <string name="dialog_enter_pin_title">Enter Profile PIN</string>
     <string name="hint_enter_pin">4-digit PIN</string>
     <string name="error_incorrect_pin">Incorrect PIN</string>
@@ -218,12 +218,12 @@
     <string name="welcome_title">Welcome to P.A.U.L.A.</string>
     <string name="welcome_subtitle">Let\'s set up your profile.</string>
     <string name="hint_welcome_name">Your name</string>
-    <string name="hint_welcome_pin">Optional 4-digit PIN</string>
+    <string name="hint_welcome_pin">4-digit PIN</string>
     <string name="action_continue">Continue</string>
     <string name="error_name_required">Please enter your name</string>
     <string name="error_pin_length">PIN must be 4 digits</string>
-    <string name="action_manage_primary">Manage primary account</string>
-    <string name="dialog_manage_primary_title">Manage primary account</string>
+    <string name="action_manage_primary">Account ownership &amp; reset</string>
+    <string name="dialog_manage_primary_title">Account ownership &amp; reset</string>
     <string name="manage_primary_handover_stay">Hand over the primary role and stay as a regular profile</string>
     <string name="manage_primary_handover_leave">Hand over the primary role and delete my profile</string>
     <string name="manage_primary_delete_all">Delete everything and start over</string>
