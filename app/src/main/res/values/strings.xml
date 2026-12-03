@@ -199,6 +199,7 @@
     <string name="checkbox_child_profile">Child Profile (Safe Mode)</string>
     <string name="hint_profile_pin">4-digit PIN</string>
     <string name="dialog_enter_pin_title">Enter Profile PIN</string>
+    <string name="pin_unlock_primary_hint">Can also be unlocked with the Primary PIN.</string>
     <string name="hint_enter_pin">4-digit PIN</string>
     <string name="error_incorrect_pin">Incorrect PIN</string>
     <string name="how_to_child_mode_notice">Ask a parent to link a video tutorial for this task in Paula\'s Vault!</string>

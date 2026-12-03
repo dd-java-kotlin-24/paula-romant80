@@ -867,14 +867,26 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun promptForPin(targetUser: User) {
-        val input = TextInputEditText(this).apply {
-            hint = getString(R.string.hint_enter_pin)
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            setSingleLine()
-            transformationMethod = PasswordTransformationMethod.getInstance()
-        }
-        val canRecoverWithSecret = isPrimaryProfile(targetUser, userViewModel.users.value) &&
-            PinRecoveryHelper.hasRecovery(this, targetUser.oauthKey)
+        val (inputLayout, input) = createOutlinedInput(
+            hintText = getString(R.string.hint_enter_pin),
+            isPin = true
+        )
+        val users = userViewModel.users.value
+        val isTargetPrimary = isPrimaryProfile(targetUser, users)
+        val primaryUser = if (!isTargetPrimary) {
+            users.firstOrNull {
+                isPrimaryProfile(it, users) && !it.pinHash.isNullOrBlank()
+            }
+        } else null
+        val primaryHintLabel = if (primaryUser != null) {
+            android.widget.TextView(this).apply {
+                text = getString(R.string.pin_unlock_primary_hint)
+                textSize = 12f
+                alpha = 0.75f
+                setPadding(0, (4 * resources.displayMetrics.density).toInt(), 0, 0)
+            }
+        } else null
+        val canRecoverWithSecret = PinRecoveryHelper.hasRecovery(this, targetUser.oauthKey)
         val forgotButton = if (canRecoverWithSecret) {
             com.google.android.material.button.MaterialButton(
                 this, null, androidx.appcompat.R.attr.borderlessButtonStyle
@@ -889,32 +901,19 @@ class MainActivity : AppCompatActivity() {
             setPadding(paddingH, paddingV, paddingH, paddingV)
             val stack = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(input)
+                addView(inputLayout)
+                primaryHintLabel?.let { addView(it) }
                 forgotButton?.let { addView(it) }
             }
             addView(stack)
         }
-        val primaryUser = if (targetUser.isChildMode) {
-            userViewModel.users.value.firstOrNull {
-                isPrimaryProfile(it, userViewModel.users.value) && !it.pinHash.isNullOrBlank()
-            }
-        } else null
-        val title = if (primaryUser != null) {
-            "Enter PIN (${targetUser.displayName}) or Primary PIN"
-        } else {
-            getString(R.string.dialog_enter_pin_title) + " (${targetUser.displayName})"
-        }
+        val title = getString(R.string.dialog_enter_pin_title) + " (${targetUser.displayName})"
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(title)
             .setView(container)
-            .setNeutralButton(" ", null)
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton("Enter", null)
             .show()
-        val errorButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).apply {
-            isEnabled = false
-            setTextColor(android.graphics.Color.RED)
-        }
         forgotButton?.setOnClickListener {
             dialog.dismiss()
             PinRecoveryHelper.showRecoverPinDialog(this, targetUser) {
@@ -951,14 +950,13 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.toast_profile_switched, targetUser.displayName),
                     Toast.LENGTH_SHORT
                 ).show()
-                if (isPrimaryProfile(activeUser, userViewModel.users.value) &&
-                    !PinRecoveryHelper.hasRecovery(this, activeUser.oauthKey)
-                ) {
+                if (matchesTarget && !PinRecoveryHelper.hasRecovery(this, activeUser.oauthKey)) {
                     PinRecoveryHelper.showSetupRecoveryDialog(this, activeUser, required = true)
                 }
             } else {
-                errorButton.text = getString(R.string.error_incorrect_pin)
+                inputLayout.error = getString(R.string.error_incorrect_pin)
                 input.text?.clear()
+                input.requestFocus()
             }
         }
     }
