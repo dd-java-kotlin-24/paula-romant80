@@ -58,8 +58,9 @@ class HowToBottomSheetFragment : BottomSheetDialogFragment() {
         val guide = HowToKnowledgeBase.resolveGuide(taskTitle, taskNotes, currentCustomUrl)
         currentGuide = guide
 
-        binding.howToChoreTitle.text = guide.choreTitle
-        binding.howToSummary.text = guide.summary
+        binding.howToChoreTitle.text = taskTitle.trim().replaceFirstChar { it.uppercase() }
+        binding.howToSummary.text = ""
+        binding.howToSummary.visibility = View.GONE
 
         // Unified Pure Tutorial Vault branding
         binding.howToCategoryLabel.setText(R.string.how_to_tutorial_vault_badge)
