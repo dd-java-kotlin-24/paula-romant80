@@ -193,20 +193,17 @@ class FamilyProfileDialogHelper(
                 }
                 addView(stack)
             }
-            val initialLockout = PinAttemptLimiter.getRemainingLockoutSeconds(activity, user.oauthKey)
-            if (initialLockout > 0) {
-                inputLayout.error = activity.getString(R.string.error_pin_locked_out, initialLockout)
-            }
             val verifyDialog = MaterialAlertDialogBuilder(activity)
                 .setTitle(title ?: activity.getString(R.string.dialog_enter_own_pin_title, user.displayName))
                 .setView(container)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton("Enter", null)
                 .show()
+            val refreshCountdown = PinLockoutCountdownHelper.attachCountdown(verifyDialog, inputLayout, user.oauthKey)
             verifyDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val lockoutRemaining = PinAttemptLimiter.getRemainingLockoutSeconds(activity, user.oauthKey)
                 if (lockoutRemaining > 0) {
-                    inputLayout.error = activity.getString(R.string.error_pin_locked_out, lockoutRemaining)
+                    refreshCountdown()
                     input.text = null
                     input.requestFocus()
                     return@setOnClickListener
@@ -217,10 +214,10 @@ class FamilyProfileDialogHelper(
                     onVerified()
                 } else {
                     val res = PinAttemptLimiter.recordFailure(activity, user.oauthKey)
-                    inputLayout.error = if (res.lockedOutSeconds > 0) {
-                        activity.getString(R.string.error_pin_locked_out, res.lockedOutSeconds)
+                    if (res.lockedOutSeconds > 0) {
+                        refreshCountdown()
                     } else {
-                        activity.getString(R.string.error_pin_attempts_remaining, res.attempts, res.maxAttempts)
+                        inputLayout.error = activity.getString(R.string.error_pin_attempts_remaining, res.attempts, res.maxAttempts)
                     }
                     input.text = null
                     input.requestFocus()
@@ -499,16 +496,13 @@ class FamilyProfileDialogHelper(
                 addView(stack)
             }
             val title = activity.getString(R.string.dialog_enter_pin_title) + " (${targetUser.displayName})"
-            val initialLockout = PinAttemptLimiter.getRemainingLockoutSeconds(activity, targetUser.oauthKey)
-            if (initialLockout > 0) {
-                inputLayout.error = activity.getString(R.string.error_pin_locked_out, initialLockout)
-            }
             val dialog = MaterialAlertDialogBuilder(activity)
                 .setTitle(title)
                 .setView(container)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton("Enter", null)
                 .show()
+            val refreshCountdown = PinLockoutCountdownHelper.attachCountdown(dialog, inputLayout, targetUser.oauthKey)
             forgotButton?.setOnClickListener {
                 dialog.dismiss()
                 PinRecoveryHelper.showRecoverPinDialog(activity, targetUser) {
@@ -529,7 +523,7 @@ class FamilyProfileDialogHelper(
             dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val lockoutRemaining = PinAttemptLimiter.getRemainingLockoutSeconds(activity, targetUser.oauthKey)
                 if (lockoutRemaining > 0) {
-                    inputLayout.error = activity.getString(R.string.error_pin_locked_out, lockoutRemaining)
+                    refreshCountdown()
                     input.text?.clear()
                     input.requestFocus()
                     return@setOnClickListener
@@ -558,10 +552,10 @@ class FamilyProfileDialogHelper(
                     }
                 } else {
                     val res = PinAttemptLimiter.recordFailure(activity, targetUser.oauthKey)
-                    inputLayout.error = if (res.lockedOutSeconds > 0) {
-                        activity.getString(R.string.error_pin_locked_out, res.lockedOutSeconds)
+                    if (res.lockedOutSeconds > 0) {
+                        refreshCountdown()
                     } else {
-                        activity.getString(R.string.error_pin_attempts_remaining, res.attempts, res.maxAttempts)
+                        inputLayout.error = activity.getString(R.string.error_pin_attempts_remaining, res.attempts, res.maxAttempts)
                     }
                     input.text?.clear()
                     input.requestFocus()
