@@ -69,14 +69,16 @@ class UserViewModel @Inject constructor(
     fun loadActive(oauthKey: String, fallbackOauthKey: String) {
         viewModelScope.launch {
             try {
-                val user = userRepository.findByOauthKey(oauthKey)
-                    ?: userRepository.getAll().first().let { all ->
-                        all.firstOrNull { it.oauthKey == fallbackOauthKey } ?: all.firstOrNull()
+                val all = userRepository.getAll().first()
+                when {
+                    all.isEmpty() -> _needsSetup.value = true
+                    all.size > 1 || all.any { !it.pinHash.isNullOrBlank() } -> signOut()
+                    else -> {
+                        val user = all.firstOrNull { it.oauthKey == oauthKey }
+                            ?: all.firstOrNull { it.oauthKey == fallbackOauthKey }
+                            ?: all.first()
+                        setCurrentUser(user)
                     }
-                if (user != null) {
-                    setCurrentUser(user)
-                } else {
-                    _needsSetup.value = true
                 }
             } catch (e: Throwable) {
                 _throwable.postValue(e)
