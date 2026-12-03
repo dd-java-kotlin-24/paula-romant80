@@ -447,8 +447,7 @@ class MainActivity : AppCompatActivity() {
             setSingleLine()
             transformationMethod = PasswordTransformationMethod.getInstance()
         }
-        val canRecoverInVerify = isPrimaryProfile(user, userViewModel.users.value) &&
-            PinRecoveryHelper.hasRecovery(this, user.oauthKey)
+        val canRecoverInVerify = PinRecoveryHelper.hasRecovery(this, user.oauthKey)
         val forgotInVerify = if (canRecoverInVerify) {
             com.google.android.material.button.MaterialButton(
                 this, null, androidx.appcompat.R.attr.borderlessButtonStyle
@@ -587,24 +586,40 @@ class MainActivity : AppCompatActivity() {
             transformationMethod = PasswordTransformationMethod.getInstance()
         }
 
+        val hasPin = !targetUser.pinHash.isNullOrBlank()
+        val isEditingOtherAsPrimary = activeIsPrimary && !isPrimary && activeUser != null
         val canEditPin = isPrimary || activeIsPrimary || !targetUser.isChildMode
         pinInput.visibility = if (canEditPin) android.view.View.VISIBLE else android.view.View.GONE
 
-        val pinHelpLabel = if (isPrimary && !targetUser.pinHash.isNullOrBlank()) {
+        val pinHelpLabel = if (canEditPin && hasPin) {
             android.widget.TextView(this).apply {
-                text = "Change PIN (requires current PIN, or tap Forgot PIN?):"
+                text = if (isEditingOtherAsPrimary) {
+                    "Change PIN (requires Primary PIN):"
+                } else {
+                    "Change PIN (requires current PIN, or tap Forgot PIN?):"
+                }
                 textSize = 12f
                 alpha = 0.75f
                 setPadding(0, (8 * resources.displayMetrics.density).toInt(), 0, 0)
             }
         } else null
-        val forgotInEditButton = if (isPrimary && !targetUser.pinHash.isNullOrBlank() &&
+        val forgotInEditButton = if (canEditPin && hasPin && !isEditingOtherAsPrimary &&
             PinRecoveryHelper.hasRecovery(this, targetUser.oauthKey)
         ) {
             com.google.android.material.button.MaterialButton(
                 this, null, androidx.appcompat.R.attr.borderlessButtonStyle
             ).apply {
                 text = "Forgot PIN?"
+                isAllCaps = false
+            }
+        } else null
+        val resetRecoveryButton = if (isEditingOtherAsPrimary &&
+            PinRecoveryHelper.hasRecovery(this, targetUser.oauthKey)
+        ) {
+            com.google.android.material.button.MaterialButton(
+                this, null, androidx.appcompat.R.attr.borderlessButtonStyle
+            ).apply {
+                text = "Reset security question"
                 isAllCaps = false
             }
         } else null
@@ -632,6 +647,7 @@ class MainActivity : AppCompatActivity() {
             pinHelpLabel?.let { addView(it) }
             addView(pinInput)
             forgotInEditButton?.let { addView(it) }
+            resetRecoveryButton?.let { addView(it) }
             addView(saveButton)
             editOtherButton?.let { addView(it) }
         }
@@ -694,18 +710,33 @@ class MainActivity : AppCompatActivity() {
                             getString(R.string.toast_profile_updated, updatedUser.displayName),
                             Toast.LENGTH_SHORT
                         ).show()
-                        if (isPrimary && !newPinHash.isNullOrBlank() && !PinRecoveryHelper.hasRecovery(this, updatedUser.oauthKey)) {
-                            PinRecoveryHelper.showSetupRecoveryDialog(this, updatedUser, required = true)
+                        if (!newPinHash.isNullOrBlank() && !PinRecoveryHelper.hasRecovery(this, updatedUser.oauthKey)) {
+                            PinRecoveryHelper.showSetupRecoveryDialog(
+                                this,
+                                updatedUser,
+                                required = !isEditingOtherAsPrimary
+                            )
                         }
                     }
                 }
                 dialog.dismiss()
-                if (isPrimary && pin.isNotBlank() && !targetUser.pinHash.isNullOrBlank()) {
-                    verifyPin(
-                        user = targetUser,
-                        title = getString(R.string.dialog_verify_current_pin_title),
-                        hintText = getString(R.string.hint_current_pin)
-                    ) { commitSave() }
+                if (canEditPin && pin.isNotBlank() && hasPin) {
+                    if (isEditingOtherAsPrimary && activeUser != null) {
+                        verifyPin(
+                            user = activeUser,
+                            title = getString(R.string.dialog_verify_primary_pin_title),
+                            hintText = getString(R.string.hint_primary_pin)
+                        ) {
+                            PinRecoveryHelper.clearRecovery(this, targetUser.oauthKey)
+                            commitSave()
+                        }
+                    } else {
+                        verifyPin(
+                            user = targetUser,
+                            title = getString(R.string.dialog_verify_current_pin_title),
+                            hintText = getString(R.string.hint_current_pin)
+                        ) { commitSave() }
+                    }
                 } else {
                     commitSave()
                 }
@@ -715,6 +746,18 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss()
             PinRecoveryHelper.showRecoverPinDialog(this, targetUser) {
                 profileDialogHelper.promptSetPin(targetUser, required = true)
+            }
+        }
+        resetRecoveryButton?.setOnClickListener {
+            val primaryUser = activeUser ?: return@setOnClickListener
+            dialog.dismiss()
+            verifyPin(
+                user = primaryUser,
+                title = getString(R.string.dialog_verify_primary_pin_title),
+                hintText = getString(R.string.hint_primary_pin)
+            ) {
+                PinRecoveryHelper.clearRecovery(this, targetUser.oauthKey)
+                PinRecoveryHelper.showSetupRecoveryDialog(this, targetUser, required = false)
             }
         }
         editOtherButton?.setOnClickListener {

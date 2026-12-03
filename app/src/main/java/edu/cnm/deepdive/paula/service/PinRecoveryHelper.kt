@@ -56,6 +56,15 @@ object PinRecoveryHelper {
         return PinSecurityHelper.verifyPin(candidate, storedHash)
     }
 
+    fun clearRecovery(context: Context, oauthKey: String) {
+        prefs(context).edit()
+            .remove("${oauthKey}_question")
+            .remove("${oauthKey}_answer_hash")
+            .remove("${oauthKey}_failed_attempts")
+            .remove("${oauthKey}_lockout_until")
+            .apply()
+    }
+
     fun clearAll(context: Context) {
         prefs(context).edit().clear().apply()
     }

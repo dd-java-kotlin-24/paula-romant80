@@ -211,6 +211,8 @@
     <string name="dialog_enter_own_pin_title">%1$s, enter your PIN to continue</string>
     <string name="dialog_verify_current_pin_title">Enter current PIN</string>
     <string name="hint_current_pin">Current 4-digit PIN</string>
+    <string name="dialog_verify_primary_pin_title">Enter Primary PIN</string>
+    <string name="hint_primary_pin">Primary 4-digit PIN</string>
     <string name="toast_profile_deleted">Deleted profile: %1$s</string>
     <string name="profile_delete_row">Delete a profile…</string>
     <string name="dialog_delete_which_profile_title">Delete which profile?</string>
