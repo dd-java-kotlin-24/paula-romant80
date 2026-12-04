@@ -14,11 +14,38 @@ The app combines customizable to-do lists and recurring habit checklists with an
 ## Key Features
 
 - **Multi-User Profile Segregation:** Secure account support isolating tasks, routines, and streak history by authenticated user.
+- **Unified Profile & Family Settings:** Manage active profiles, switch family members, and configure security from a single Material 3 bottom sheet.
+- **Role-Aware Onboarding & Starter Packs:** Tailored empty states for Primary, Standard, and Kid profiles, with 1-tap Starter Packs (Parent-PIN gated in Child Mode).
 - **100% Idiomatic Kotlin:** Built with Kotlin Coroutines, reactive `StateFlow` / `Flow`, Room ORM via KSP, and Hilt dependency injection.
 - **Daily Habit Streaks & Chores:** Customizable recurring routines and categorized to-do lists with swipe-to-complete gestures.
 - **Paula's Spoken Voice Encouragement:** Authentic, restored audio affirmations and cheerful reminders paired with live on-screen subtitles.
+- **Paula's Tutorial Vault:** Step-by-step guides with Parent-PIN-gated custom YouTube tutorial links in Child Mode.
 - **Camera Proof of Completion:** Capture photo verification of clean spaces and completed chores directly to your habit history.
 - **100% Offline-First Privacy:** All personal data is securely preserved on-device in a relational SQLite database (3NF).
+
+## Family Safety & Security Architecture
+
+- **Role Separation (`Primary`, `Standard`, `Kid Profile`):** Only the Primary profile can add family members, transfer primary ownership, or reset app data.
+- **Shared-Device Cold Launch Picker:** Automatically opens to `"Who's using P.A.U.L.A.?"` on cold launch whenever multiple profiles or a PIN-protected profile exist.
+- **Hardened PIN Protection:** `PBKDF2WithHmacSHA256` PIN hashing with per-profile 5-attempt / 30-second lockout persisted across restarts, complete with a live 1-second countdown timer and security recovery questions.
+- **Child Mode Guardrails:** Open YouTube search is hidden in Child Mode; parents can verify their PIN directly inside **Paula's Tutorial Vault** or **Starter Packs** to add safe content on the spot.
+
+## Architecture & Tech Stack
+
+- **Platform:** Android (`minSdk 30`, `targetSdk 36`)
+- **UI:** Material 3, ViewBinding, `BottomSheetDialogFragment`, Navigation Component
+- **Architecture:** MVVM (`ViewModel` + `StateFlow` / `Flow`)
+- **Persistence:** Room ORM (SQLite via KSP)
+- **Dependency Injection:** Hilt
+- **Auth (Optional):** Google Sign-In alongside offline-first local profiles
+
+## Build & Test
+
+```bash
+./gradlew assembleDebug
+./gradlew testDebugUnitTest
+./gradlew lintDebug
+```
 
 ## Documents & Specifications
 
