@@ -162,22 +162,12 @@
                 android:text="Lock &amp; Switch Screen" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_transfer_primary"
+                android:id="@+id/btn_manage_primary"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Transfer Primary Ownership"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_reset_app"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Reset All App Data"
-                android:textColor="?attr/colorError"
+                android:text="Account Ownership &amp; Reset"
                 android:visibility="gone" />
         </LinearLayout>
 

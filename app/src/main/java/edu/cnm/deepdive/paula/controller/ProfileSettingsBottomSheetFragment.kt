@@ -123,13 +123,8 @@ class ProfileSettingsBottomSheetFragment : BottomSheetDialogFragment() {
                             dismiss()
                             (activity as? MainActivity)?.lockAndShowProfilePicker()
                         }
-                        binding.btnTransferPrimary.isVisible = isPrimary
-                        binding.btnResetApp.isVisible = isPrimary
-                        binding.btnTransferPrimary.setOnClickListener {
-                            dismiss()
-                            (activity as? MainActivity)?.openManagePrimary(current)
-                        }
-                        binding.btnResetApp.setOnClickListener {
+                        binding.btnManagePrimary.isVisible = isPrimary
+                        binding.btnManagePrimary.setOnClickListener {
                             dismiss()
                             (activity as? MainActivity)?.openManagePrimary(current)
                         }
