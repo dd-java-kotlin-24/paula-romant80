@@ -252,6 +252,18 @@ class TaskFragment : Fragment() {
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
         }
+
+        binding.btnEmptyPrimary.setOnClickListener {
+            binding.addTask.performClick()
+        }
+
+        binding.btnEmptyStarter.setOnClickListener {
+            val user = userViewModel.currentUser.value ?: return@setOnClickListener
+            StarterPackHelper.verifyParentPinIfNeeded(requireContext(), userViewModel) {
+                StarterPackHelper.addStarterTasks(user.id, taskViewModel)
+                Snackbar.make(binding.root, R.string.starter_pack_added, Snackbar.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun setupListeners() {
@@ -270,6 +282,7 @@ class TaskFragment : Fragment() {
                     userViewModel.currentUser.collect { user ->
                         if (user != null) {
                             taskViewModel.setUserId(user.id)
+                            applyFilter()
                         }
                     }
                 }
@@ -294,7 +307,23 @@ class TaskFragment : Fragment() {
             Filter.COMPLETED -> allTasks.filter { it.isCompleted }
         }
         taskAdapter.submitList(filtered)
-        binding.emptyStateContainer.isVisible = filtered.isEmpty()
+        val isEmpty = filtered.isEmpty()
+        binding.emptyStateContainer.isVisible = isEmpty
+        if (isEmpty) {
+            val isChild = userViewModel.currentUser.value?.isChildMode == true
+            val isBrandNew = allTasks.isEmpty() && currentFilter == Filter.PENDING
+            binding.emptyTitle.setText(
+                if (isBrandNew && isChild) R.string.empty_child_tasks_title else R.string.empty_tasks_title
+            )
+            binding.emptySubtitle.setText(
+                if (isBrandNew && isChild) R.string.empty_child_tasks_subtitle else R.string.empty_tasks_subtitle
+            )
+            binding.btnEmptyPrimary.isVisible = isBrandNew && !isChild
+            binding.btnEmptyStarter.isVisible = isBrandNew
+            binding.btnEmptyStarter.setText(
+                if (isChild) R.string.action_parent_add_starter_tasks else R.string.action_add_starter_tasks
+            )
+        }
         val completedCount = allTasks.count { it.isCompleted }
         binding.btnClearCompleted.isVisible = (currentFilter == Filter.COMPLETED && completedCount > 0)
     }

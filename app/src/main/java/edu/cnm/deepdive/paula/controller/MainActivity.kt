@@ -194,7 +194,8 @@ class MainActivity : AppCompatActivity() {
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.action_switch_profile -> {
-                    familyProfileDialogHelper.showProfileSwitcherDialog()
+                    ProfileSettingsBottomSheetFragment()
+                        .show(supportFragmentManager, ProfileSettingsBottomSheetFragment.TAG)
                     true
                 }
                 else -> NavigationUI.onNavDestinationSelected(item, navController)
@@ -350,6 +351,20 @@ class MainActivity : AppCompatActivity() {
         } else {
             DEFAULT_DISPLAY_NAME
         }
+    }
+
+    internal fun openEditProfile(user: User) = familyProfileDialogHelper.showEditProfileDialog(user)
+
+    internal fun openAddFamilyMember() = familyProfileDialogHelper.ensurePrimaryPinThenAddProfile()
+
+    internal fun switchToProfile(user: User) = selectProfile(user)
+
+    internal fun openSetPin(user: User) = profileDialogHelper.promptSetPin(user)
+
+    internal fun openManagePrimary(user: User) = profileDialogHelper.showManagePrimaryDialog(user)
+
+    internal fun lockAndShowProfilePicker() {
+        userViewModel.currentUser.value?.let { handleSignOut(it) } ?: userViewModel.signOut()
     }
 
     companion object {

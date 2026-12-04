@@ -206,7 +206,16 @@
     <string name="error_pin_locked_out">Too many attempts. Try again in %1$d s.</string>
     <string name="hint_recovery_question">Security question (e.g., First pet?)</string>
     <string name="hint_recovery_answer">Answer</string>
-    <string name="how_to_child_mode_notice">Ask a parent to link a video tutorial for this task in Paula\'s Vault!</string>
+    <string name="how_to_child_mode_notice">No video linked yet — a parent can tap below to add one right here.</string>
+    <string name="empty_child_tasks_title">Nothing scheduled yet!</string>
+    <string name="empty_child_tasks_subtitle">Ask a parent to add your first task, or tap below to load starter tasks.</string>
+    <string name="empty_child_routines_title">No routines yet!</string>
+    <string name="empty_child_routines_subtitle">Ask a parent to add your first habit, or tap below to load starter habits.</string>
+    <string name="action_create_first_task">Create First Task</string>
+    <string name="action_create_first_routine">Create First Routine</string>
+    <string name="action_add_starter_tasks">Add Starter Pack</string>
+    <string name="action_parent_add_starter_tasks">Parent: Add Starter Pack</string>
+    <string name="starter_pack_added">Starter pack added!</string>
     <string name="action_parent_link_video">Parent: Link a Video</string>
     <string name="action_parent_change_video">Parent: Change Linked Video</string>
     <string name="profile_badge_child">🧒 %1$s (Child)</string>

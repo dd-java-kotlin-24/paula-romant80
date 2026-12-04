@@ -242,6 +242,16 @@ class RoutineFragment : Fragment() {
         binding.addRoutine.setOnClickListener {
             showCreateRoutineDialog()
         }
+        binding.btnEmptyPrimary.setOnClickListener {
+            showCreateRoutineDialog()
+        }
+        binding.btnEmptyStarter.setOnClickListener {
+            val user = userViewModel.currentUser.value ?: return@setOnClickListener
+            StarterPackHelper.verifyParentPinIfNeeded(requireContext(), userViewModel) {
+                StarterPackHelper.addStarterRoutines(user.id, routineViewModel)
+                Snackbar.make(binding.root, R.string.starter_pack_added, Snackbar.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun observeViewModel() {
@@ -251,6 +261,7 @@ class RoutineFragment : Fragment() {
                     userViewModel.currentUser.collect { user ->
                         if (user != null) {
                             routineViewModel.setUserId(user.id)
+                            applyFilter()
                         }
                     }
                 }
@@ -271,7 +282,23 @@ class RoutineFragment : Fragment() {
             Filter.COMPLETED -> allRoutines.filter { it.lastCompletedDate == today }
         }
         routineAdapter.submitList(filtered)
-        binding.emptyStateContainer.isVisible = filtered.isEmpty()
+        val isEmpty = filtered.isEmpty()
+        binding.emptyStateContainer.isVisible = isEmpty
+        if (isEmpty) {
+            val isChild = userViewModel.currentUser.value?.isChildMode == true
+            val isBrandNew = allRoutines.isEmpty() && currentFilter == Filter.PENDING
+            binding.emptyTitle.setText(
+                if (isBrandNew && isChild) R.string.empty_child_routines_title else R.string.empty_routines_title
+            )
+            binding.emptySubtitle.setText(
+                if (isBrandNew && isChild) R.string.empty_child_routines_subtitle else R.string.empty_routines_subtitle
+            )
+            binding.btnEmptyPrimary.isVisible = isBrandNew && !isChild
+            binding.btnEmptyStarter.isVisible = isBrandNew
+            binding.btnEmptyStarter.setText(
+                if (isChild) R.string.action_parent_add_starter_tasks else R.string.action_add_starter_tasks
+            )
+        }
     }
 
     private fun showCreateRoutineDialog() {

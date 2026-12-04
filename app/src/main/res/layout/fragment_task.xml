@@ -117,6 +117,22 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textAlignment="center" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_empty_primary"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/action_create_first_task" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_empty_starter"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/action_add_starter_tasks" />
+
     </LinearLayout>
 
     <!-- Floating Action Button for Adding New Tasks -->
