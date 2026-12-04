@@ -109,10 +109,11 @@
                 android:background="?attr/colorOutlineVariant" />
 
             <TextView
+                android:id="@+id/security_section_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:text="Parent Security"
+                android:text="Profile Security"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 

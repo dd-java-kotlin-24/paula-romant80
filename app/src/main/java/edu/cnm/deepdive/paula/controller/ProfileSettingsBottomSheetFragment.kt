@@ -54,7 +54,6 @@ class ProfileSettingsBottomSheetFragment : BottomSheetDialogFragment() {
                         binding.sheetTitle.text = current.displayName
                         binding.activeRoleBadge.text = when {
                             isPrimary -> "Primary"
-                            !current.isChildMode && !current.pinHash.isNullOrBlank() -> "Parent"
                             current.isChildMode -> "Kid Profile"
                             else -> "Standard"
                         }
@@ -100,10 +99,15 @@ class ProfileSettingsBottomSheetFragment : BottomSheetDialogFragment() {
                         }
 
                         binding.securitySection.isVisible = isParentOrPrimary
-                        binding.btnPinSettings.text = if (current.pinHash.isNullOrBlank()) {
-                            "Set Parent PIN"
+                        binding.securitySectionTitle.text = if (isPrimary) {
+                            "Parent Security"
                         } else {
-                            "Change PIN"
+                            "Profile Security"
+                        }
+                        binding.btnPinSettings.text = when {
+                            !current.pinHash.isNullOrBlank() -> "Change PIN"
+                            isPrimary -> "Set Parent PIN"
+                            else -> "Set Profile PIN"
                         }
                         binding.btnPinSettings.setOnClickListener {
                             dismiss()
