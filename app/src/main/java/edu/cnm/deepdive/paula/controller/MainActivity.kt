@@ -353,6 +353,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    internal fun isPrimary(user: User, users: List<User>): Boolean =
+        familyProfileDialogHelper.isPrimaryProfile(user, users)
+
     internal fun openEditProfile(user: User) = familyProfileDialogHelper.showEditProfileDialog(user)
 
     internal fun openAddFamilyMember() = familyProfileDialogHelper.ensurePrimaryPinThenAddProfile()

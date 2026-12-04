@@ -50,10 +50,11 @@ class ProfileSettingsBottomSheetFragment : BottomSheetDialogFragment() {
                     .collect { (current, users) ->
                         if (current == null) return@collect
 
+                        val isPrimary = (activity as? MainActivity)?.isPrimary(current, users) == true
                         binding.sheetTitle.text = current.displayName
                         binding.activeRoleBadge.text = when {
-                            current.oauthKey == "default" ||
-                                (!current.isChildMode && !current.pinHash.isNullOrBlank()) -> "Parent"
+                            isPrimary -> "Primary"
+                            !current.isChildMode && !current.pinHash.isNullOrBlank() -> "Parent"
                             current.isChildMode -> "Kid Profile"
                             else -> "Standard"
                         }
@@ -92,7 +93,7 @@ class ProfileSettingsBottomSheetFragment : BottomSheetDialogFragment() {
                         }
 
                         val isParentOrPrimary = !current.isChildMode
-                        binding.btnAddFamilyMember.isVisible = isParentOrPrimary
+                        binding.btnAddFamilyMember.isVisible = isPrimary
                         binding.btnAddFamilyMember.setOnClickListener {
                             dismiss()
                             (activity as? MainActivity)?.openAddFamilyMember()
@@ -118,7 +119,6 @@ class ProfileSettingsBottomSheetFragment : BottomSheetDialogFragment() {
                             dismiss()
                             (activity as? MainActivity)?.lockAndShowProfilePicker()
                         }
-                        val isPrimary = current.oauthKey == "default"
                         binding.btnTransferPrimary.isVisible = isPrimary
                         binding.btnResetApp.isVisible = isPrimary
                         binding.btnTransferPrimary.setOnClickListener {
