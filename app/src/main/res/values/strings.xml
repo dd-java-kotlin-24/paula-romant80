@@ -207,6 +207,8 @@
     <string name="hint_recovery_question">Security question (e.g., First pet?)</string>
     <string name="hint_recovery_answer">Answer</string>
     <string name="how_to_child_mode_notice">Ask a parent to link a video tutorial for this task in Paula\'s Vault!</string>
+    <string name="action_parent_link_video">Parent: Link a Video</string>
+    <string name="action_parent_change_video">Parent: Change Linked Video</string>
     <string name="profile_badge_child">🧒 %1$s (Child)</string>
     <string name="profile_badge_locked">🔒 %1$s</string>
     <string name="profile_badge_standard">👤 %1$s</string>
