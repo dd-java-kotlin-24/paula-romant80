@@ -28,6 +28,7 @@ import android.os.Environment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -53,6 +54,7 @@ import edu.cnm.deepdive.paula.R
 import edu.cnm.deepdive.paula.adapter.RoutineAdapter
 import edu.cnm.deepdive.paula.databinding.DialogRoutineEditBinding
 import edu.cnm.deepdive.paula.databinding.FragmentRoutineBinding
+import edu.cnm.deepdive.paula.model.entity.Category
 import edu.cnm.deepdive.paula.model.entity.Routine
 import edu.cnm.deepdive.paula.service.CelebrationManager
 import edu.cnm.deepdive.paula.service.ReminderManager
@@ -80,6 +82,7 @@ class RoutineFragment : Fragment() {
 
     private lateinit var routineAdapter: RoutineAdapter
     private var allRoutines: List<Routine> = emptyList()
+    private var categoriesList: List<Category> = emptyList()
 
     private enum class Filter { PENDING, COMPLETED }
     private var currentFilter: Filter = Filter.PENDING
@@ -271,6 +274,12 @@ class RoutineFragment : Fragment() {
                         applyFilter()
                     }
                 }
+                launch {
+                    routineViewModel.categories.collect { categories ->
+                        categoriesList = categories
+                        routineAdapter.setCategories(categories.associate { it.id to it.name })
+                    }
+                }
             }
         }
     }
@@ -322,6 +331,24 @@ class RoutineFragment : Fragment() {
         dialogBinding.nameInput.setText(existing?.name.orEmpty())
         dialogBinding.descriptionInput.setText(existing?.description.orEmpty())
         dialogBinding.tutorialUrlInput.setText(existing?.tutorialUrl.orEmpty())
+
+        var selectedCategoryId: Long? = existing?.categoryId
+        val categoryOptions = listOf(getString(R.string.category_none)) + categoriesList.map { it.name }
+        val categoryAdapter = ArrayAdapter(context, android.R.layout.simple_dropdown_item_1line, categoryOptions)
+        dialogBinding.categorySelector.setAdapter(categoryAdapter)
+        val initialCategoryName = existing?.categoryId?.let { id ->
+            categoriesList.firstOrNull { it.id == id }?.name
+        } ?: getString(R.string.category_none)
+        dialogBinding.categorySelector.setText(initialCategoryName, false)
+        dialogBinding.categorySelector.setOnItemClickListener { _, _, position, _ ->
+            selectedCategoryId = if (position == 0) null else categoriesList.getOrNull(position - 1)?.id
+        }
+
+        when (existing?.priority ?: 1) {
+            2 -> dialogBinding.chipPriorityHigh.isChecked = true
+            0 -> dialogBinding.chipPriorityLow.isChecked = true
+            else -> dialogBinding.chipPriorityMedium.isChecked = true
+        }
 
         val dayChips = listOf(
             dialogBinding.chipDayMon to "Mon",
@@ -459,13 +486,20 @@ class RoutineFragment : Fragment() {
             }
             val userId = userViewModel.currentUser.value?.id ?: 1L
             val tutorialUrl = dialogBinding.tutorialUrlInput.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val priority = when (dialogBinding.priorityChipGroup.checkedChipId) {
+                R.id.chip_priority_high -> 2
+                R.id.chip_priority_low -> 0
+                else -> 1
+            }
             val routineToSave = existing?.copy(
                 name = name,
                 description = description,
                 frequency = frequency,
                 reminderTime = selectedTime,
                 photoUri = activeDialogPhotoUri?.toString(),
-                tutorialUrl = tutorialUrl
+                tutorialUrl = tutorialUrl,
+                categoryId = selectedCategoryId,
+                priority = priority
             ) ?: Routine(
                 userId = userId,
                 name = name,
@@ -473,7 +507,9 @@ class RoutineFragment : Fragment() {
                 frequency = frequency,
                 reminderTime = selectedTime,
                 photoUri = activeDialogPhotoUri?.toString(),
-                tutorialUrl = tutorialUrl
+                tutorialUrl = tutorialUrl,
+                categoryId = selectedCategoryId,
+                priority = priority
             )
             val appContext = context.applicationContext
             routineViewModel.save(routineToSave) { saved ->

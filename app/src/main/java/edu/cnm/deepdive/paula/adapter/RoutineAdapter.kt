@@ -35,6 +35,13 @@ class RoutineAdapter(
     private val onHowToClick: (Routine) -> Unit
 ) : ListAdapter<Routine, RoutineAdapter.RoutineViewHolder>(RoutineDiffCallback) {
 
+    private var categoryNames: Map<Long, String> = emptyMap()
+
+    fun setCategories(categories: Map<Long, String>) {
+        categoryNames = categories
+        notifyDataSetChanged()
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RoutineViewHolder {
         val binding = ItemRoutineCardBinding.inflate(
             LayoutInflater.from(parent.context),
@@ -91,6 +98,23 @@ class RoutineAdapter(
             } else {
                 binding.reminderTime.isVisible = false
             }
+
+            // Category Chip
+            val categoryName = routine.categoryId?.let { categoryNames[it] }
+            if (!categoryName.isNullOrBlank()) {
+                binding.categoryChip.text = categoryName
+                binding.categoryChip.isVisible = true
+            } else {
+                binding.categoryChip.isVisible = false
+            }
+
+            // Priority Indicator & Urgency Color (0 = Low/Green, 1 = Med/Yellow, 2 = High/Red)
+            PriorityStyleHelper.applyPriorityStyle(
+                cardView = binding.cardView,
+                priorityBadge = binding.priorityBadge,
+                priority = routine.priority,
+                isCompleted = isDoneToday
+            )
 
             // Photo Indicator
             binding.photoIndicator.isVisible = !routine.photoUri.isNullOrBlank()

@@ -15,10 +15,7 @@
  */
 package edu.cnm.deepdive.paula.adapter
 
-import android.content.res.Configuration
-import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -106,41 +103,12 @@ class TaskAdapter(
             }
 
             // Priority Indicator & Urgency Color (0 = Low/Green, 1 = Med/Yellow, 2 = High/Red)
-            val context = binding.root.context
-            val isNight = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
-            val (label, strokeColor, badgeTextColor) = when {
-                task.priority >= 2 -> Triple(
-                    context.getString(R.string.priority_high),
-                    if (isNight) Color.parseColor("#EF5350") else Color.parseColor("#D32F2F"),
-                    if (isNight) Color.parseColor("#FFCDD2") else Color.parseColor("#B71C1C")
-                )
-                task.priority == 1 -> Triple(
-                    context.getString(R.string.priority_medium),
-                    if (isNight) Color.parseColor("#FFD54F") else Color.parseColor("#F9A825"),
-                    if (isNight) Color.parseColor("#FFE082") else Color.parseColor("#8D5B00")
-                )
-                else -> Triple(
-                    context.getString(R.string.priority_low),
-                    if (isNight) Color.parseColor("#66BB6A") else Color.parseColor("#2E7D32"),
-                    if (isNight) Color.parseColor("#C8E6C9") else Color.parseColor("#1B5E20")
-                )
-            }
-            val cardAlpha = if (task.isCompleted) 14 else 30
-            val badgeAlpha = if (task.isCompleted) 22 else 42
-            val cardTint = Color.argb(cardAlpha, Color.red(strokeColor), Color.green(strokeColor), Color.blue(strokeColor))
-            val badgeBg = Color.argb(badgeAlpha, Color.red(strokeColor), Color.green(strokeColor), Color.blue(strokeColor))
-
-            binding.cardView.strokeColor = strokeColor
-            binding.cardView.setCardBackgroundColor(cardTint)
-            binding.priorityBadge.text = label
-            binding.priorityBadge.setTextColor(badgeTextColor)
-            binding.priorityBadge.background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 12f * context.resources.displayMetrics.density
-                setColor(badgeBg)
-            }
-            binding.priorityBadge.visibility = View.VISIBLE
+            PriorityStyleHelper.applyPriorityStyle(
+                cardView = binding.cardView,
+                priorityBadge = binding.priorityBadge,
+                priority = task.priority,
+                isCompleted = task.isCompleted
+            )
 
             // Category Chip
             val categoryName = task.categoryId?.let { categoryNames[it] }

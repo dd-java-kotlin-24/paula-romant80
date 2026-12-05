@@ -78,5 +78,7 @@ data class Routine(
     val photoUri: String? = null,
 
     @ColumnInfo(name = "tutorial_url")
-    val tutorialUrl: String? = null
+    val tutorialUrl: String? = null,
+
+    val priority: Int = 1
 )
