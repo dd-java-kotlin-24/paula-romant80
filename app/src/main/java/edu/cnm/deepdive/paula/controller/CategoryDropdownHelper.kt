@@ -103,21 +103,29 @@ object CategoryDropdownHelper {
         onConfirmDelete: (Category) -> Unit
     ) {
         if (categories.isEmpty()) return
+        if (categories.size == 1) {
+            val target = categories.first()
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.title_remove_category)
+                .setMessage(context.getString(R.string.confirm_remove_category, target.name))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.action_delete) { _, _ ->
+                    onConfirmDelete(target)
+                }
+                .show()
+            return
+        }
+        var selectedIndex = 0
         val names = categories.map { it.name }.toTypedArray()
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.title_remove_category)
-            .setItems(names) { _, which ->
-                val target = categories[which]
-                MaterialAlertDialogBuilder(context)
-                    .setTitle(R.string.title_remove_category)
-                    .setMessage(context.getString(R.string.confirm_remove_category, target.name))
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(R.string.action_delete) { _, _ ->
-                        onConfirmDelete(target)
-                    }
-                    .show()
+            .setSingleChoiceItems(names, 0) { _, which ->
+                selectedIndex = which
             }
             .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.action_delete) { _, _ ->
+                onConfirmDelete(categories[selectedIndex])
+            }
             .show()
     }
 }
