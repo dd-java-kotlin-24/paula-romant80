@@ -170,7 +170,8 @@ object CelebrationManager {
                 isRoutine = false,
                 videoResId = celebration.videoResId,
                 stillResId = celebration.stillResId,
-                transcript = celebration.transcript
+                transcript = celebration.transcript,
+                audioResId = celebration.audioResId
             )
             dialog.show(fragment.parentFragmentManager, "CelebrationDialog")
         } else {
@@ -204,7 +205,8 @@ object CelebrationManager {
                 isRoutine = true,
                 videoResId = celebration.videoResId,
                 stillResId = celebration.stillResId,
-                transcript = celebration.transcript
+                transcript = celebration.transcript,
+                audioResId = celebration.audioResId
             )
             dialog.show(fragment.parentFragmentManager, "CelebrationDialog")
         } else {
