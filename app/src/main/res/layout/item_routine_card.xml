@@ -50,109 +50,106 @@
             tools:text="Drink 16oz of lemon water and do light yoga"
             tools:visibility="visible" />
 
-        <LinearLayout
+        <androidx.constraintlayout.helper.widget.Flow
             android:id="@+id/meta_row"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:layout_marginEnd="12dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            app:layout_constraintTop_toBottomOf="@id/routine_description"
-            app:layout_constraintStart_toStartOf="parent"
+            app:constraint_referenced_ids="streak_badge,frequency_badge,category_chip,priority_badge,reminder_time,photo_indicator,how_to_chip"
+            app:flow_horizontalBias="0"
+            app:flow_horizontalGap="8dp"
+            app:flow_horizontalStyle="packed"
+            app:flow_verticalAlign="center"
+            app:flow_verticalGap="6dp"
+            app:flow_wrapMode="chain"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/check_in_button"
-            app:layout_constraintBottom_toBottomOf="parent">
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/routine_description" />
 
-            <!-- Streak Badge -->
-            <TextView
-                android:id="@+id/streak_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:drawablePadding="4dp"
-                android:gravity="center_vertical"
-                android:textAppearance="?attr/textAppearanceLabelMedium"
-                android:textColor="?attr/colorPrimary"
-                android:textStyle="bold"
-                app:drawableStartCompat="@drawable/ic_local_fire"
-                tools:text="5 d" />
+        <!-- Streak Badge -->
+        <TextView
+            android:id="@+id/streak_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorPrimary"
+            android:textStyle="bold"
+            app:drawableStartCompat="@drawable/ic_local_fire"
+            tools:text="5 d" />
 
-            <!-- Frequency Badge -->
-            <TextView
-                android:id="@+id/frequency_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="2dp"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="Daily" />
+        <!-- Frequency Badge -->
+        <TextView
+            android:id="@+id/frequency_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Daily" />
 
-            <!-- Category Chip -->
-            <TextView
-                android:id="@+id/category_chip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="2dp"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:visibility="gone"
-                tools:text="Health"
-                tools:visibility="visible" />
+        <!-- Category Chip -->
+        <TextView
+            android:id="@+id/category_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone"
+            tools:text="Health"
+            tools:visibility="visible" />
 
-            <!-- Priority Badge -->
-            <TextView
-                android:id="@+id/priority_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:paddingHorizontal="6dp"
-                android:paddingVertical="2dp"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:visibility="gone"
-                tools:text="High"
-                tools:visibility="visible" />
+        <!-- Priority Badge -->
+        <TextView
+            android:id="@+id/priority_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:visibility="gone"
+            tools:text="High"
+            tools:visibility="visible" />
 
-            <!-- Reminder Time -->
-            <TextView
-                android:id="@+id/reminder_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="?attr/colorOutline"
-                android:visibility="gone"
-                tools:text="8:00 AM"
-                tools:visibility="visible" />
+        <!-- Reminder Time -->
+        <TextView
+            android:id="@+id/reminder_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="?attr/colorOutline"
+            android:visibility="gone"
+            tools:text="8:00 AM"
+            tools:visibility="visible" />
 
-            <!-- Photo Proof Indicator -->
-            <ImageView
-                android:id="@+id/photo_indicator"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_marginStart="8dp"
-                android:src="@drawable/ic_camera"
-                app:tint="?attr/colorOutline"
-                android:contentDescription="@string/desc_photo_preview"
-                android:visibility="gone"
-                tools:visibility="visible" />
+        <!-- Photo Proof Indicator -->
+        <ImageView
+            android:id="@+id/photo_indicator"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_camera"
+            app:tint="?attr/colorOutline"
+            android:contentDescription="@string/desc_photo_preview"
+            android:visibility="gone"
+            tools:visibility="visible" />
 
-            <!-- How-To Guide / Tutorial Vault Action -->
-            <ImageView
-                android:id="@+id/how_to_chip"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="8dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/action_how_to"
-                android:padding="2dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_youtube_how_to"
-                tools:visibility="visible" />
-
-        </LinearLayout>
+        <!-- How-To Guide / Tutorial Vault Action -->
+        <ImageView
+            android:id="@+id/how_to_chip"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_how_to"
+            android:padding="2dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_youtube_how_to"
+            tools:visibility="visible" />
 
         <!-- Check-in Action Button -->
         <com.google.android.material.button.MaterialButton
