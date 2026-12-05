@@ -86,12 +86,12 @@ class TaskAdapter(
                 onTaskChecked(task, isChecked)
             }
 
-            // Notes Preview
-            if (!task.notes.isNullOrBlank()) {
-                binding.taskNotes.text = task.notes
-                binding.taskNotes.visibility = View.VISIBLE
-            } else {
-                binding.taskNotes.visibility = View.GONE
+            // Notes Action (popup instead of inline preview)
+            binding.taskNotes.visibility = View.GONE
+            val taskNotes = task.notes?.trim().orEmpty()
+            binding.seeNotesChip.isVisible = taskNotes.isNotEmpty()
+            binding.seeNotesChip.setOnClickListener {
+                NotesDialogHelper.show(it.context, task.title, taskNotes)
             }
 
             // Due Date

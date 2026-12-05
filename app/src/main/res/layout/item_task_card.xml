@@ -63,7 +63,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            app:constraint_referenced_ids="due_date,priority_badge,category_chip,photo_indicator,how_to_chip"
+            app:constraint_referenced_ids="due_date,priority_badge,category_chip,photo_indicator,see_notes_chip,how_to_chip"
             app:flow_horizontalBias="0"
             app:flow_horizontalGap="8dp"
             app:flow_horizontalStyle="packed"
@@ -120,6 +120,20 @@
             android:src="@drawable/ic_camera"
             app:tint="?attr/colorOutline"
             android:contentDescription="@string/desc_photo_preview"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/see_notes_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/badge_how_to"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="@string/action_see_notes"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="?attr/colorOnSecondaryContainer"
+            android:textStyle="bold"
             android:visibility="gone"
             tools:visibility="visible" />
 

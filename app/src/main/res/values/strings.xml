@@ -94,6 +94,7 @@
     <string name="action_remove_photo">Remove</string>
     <string name="desc_photo_preview">Attached proof of completed chore</string>
     <string name="action_how_to">How-To</string>
+    <string name="action_see_notes">See Notes</string>
     <string name="how_to_guide_badge">PAULA\'S LIFE-SKILLS GUIDE</string>
     <string name="how_to_tutorial_vault_badge">PAULA\'S TUTORIAL VAULT</string>
     <string name="how_to_steps_header">Step-by-Step Instructions</string>

@@ -66,12 +66,12 @@ class RoutineAdapter(
 
             binding.routineName.text = routine.name
 
-            // Description
-            if (!routine.description.isNullOrBlank()) {
-                binding.routineDescription.text = routine.description
-                binding.routineDescription.isVisible = true
-            } else {
-                binding.routineDescription.isVisible = false
+            // Description / Notes Action (popup instead of inline preview)
+            binding.routineDescription.isVisible = false
+            val routineNotes = routine.description?.trim().orEmpty()
+            binding.seeNotesChip.isVisible = routineNotes.isNotEmpty()
+            binding.seeNotesChip.setOnClickListener {
+                NotesDialogHelper.show(it.context, routine.name, routineNotes)
             }
 
             // Streak Badge
