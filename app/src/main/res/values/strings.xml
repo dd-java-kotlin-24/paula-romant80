@@ -186,6 +186,9 @@
     <string name="dialog_delete_profile_title">Delete Profile</string>
     <string name="dialog_delete_profile_message">Delete \"%1$s\" and all of their tasks and habits? This cannot be undone.</string>
     <string name="action_close">Close</string>
+    <string name="action_copy">Copy</string>
+    <string name="toast_notes_copied">Notes copied to clipboard</string>
+    <string name="snackbar_notes_cleared">Notes cleared</string>
 
     <!-- Celebration Dialog & Preferences -->
     <string name="pref_video_celebration_title">Video Celebrations</string>

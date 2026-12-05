@@ -193,8 +193,8 @@ object PinRecoveryHelper {
                 val now = System.currentTimeMillis()
                 if (now < lockoutUntil) {
                     verifyBtn.isEnabled = false
-                    val remaining = ((lockoutUntil - now) / 1000).toInt()
-                    dialog.setMessage("Locked out. Try again in $remaining seconds.")
+                    val remaining = ((lockoutUntil - now) / 1000).toInt().coerceAtLeast(1)
+                    dialog.setMessage(activity.getString(R.string.error_pin_locked_out, remaining))
                 } else {
                     verifyBtn.isEnabled = true
                     dialog.setMessage(null)
@@ -207,10 +207,10 @@ object PinRecoveryHelper {
                 val lockoutUntil = sp.getLong("${oauthKey}_lockout_until", 0L)
                 val now = System.currentTimeMillis()
                 if (now < lockoutUntil) {
-                    val remaining = ((lockoutUntil - now) / 1000).toInt()
+                    val remaining = ((lockoutUntil - now) / 1000).toInt().coerceAtLeast(1)
                     Toast.makeText(
                         activity,
-                        "Please wait $remaining seconds before trying again.",
+                        activity.getString(R.string.error_pin_locked_out, remaining),
                         Toast.LENGTH_SHORT
                     ).show()
                     return@setOnClickListener

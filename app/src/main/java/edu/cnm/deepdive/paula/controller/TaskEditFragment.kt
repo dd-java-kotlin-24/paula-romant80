@@ -15,6 +15,8 @@
  */
 package edu.cnm.deepdive.paula.controller
 
+import edu.cnm.deepdive.paula.adapter.NotesInputHelper
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
@@ -274,6 +276,7 @@ class TaskEditFragment : DialogFragment() {
                 taskViewModel.deleteCategory(target, onDeleted)
             }
         )
+        NotesInputHelper.bind(binding.notesLayout, binding.notesInput, binding.root)
     }
 
     private fun populateFields(task: Task) {
@@ -459,7 +462,7 @@ class TaskEditFragment : DialogFragment() {
             R.id.chip_priority_low -> 0
             else -> 1
         }
-        val notes = binding.notesInput.text?.toString()?.trim()
+        val notes = binding.notesInput.text?.toString()?.trim()?.take(500)
         val tutorialUrl = binding.tutorialUrlInput.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
 
         binding.saveButton.isEnabled = false
@@ -467,7 +470,7 @@ class TaskEditFragment : DialogFragment() {
         val userId = userViewModel.currentUser.value?.id ?: 1L
         val photoUriString = attachedPhotoUri?.toString()
         val taskToSave = currentTask?.copy(
-            title = title,
+            title = title.take(100),
             categoryId = selectedCategoryId,
             dueDate = selectedDueDate,
             priority = priority,
@@ -476,7 +479,7 @@ class TaskEditFragment : DialogFragment() {
             tutorialUrl = tutorialUrl
         ) ?: Task(
             userId = userId,
-            title = title,
+            title = title.take(100),
             categoryId = selectedCategoryId,
             dueDate = selectedDueDate,
             priority = priority,

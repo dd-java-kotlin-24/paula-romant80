@@ -15,6 +15,8 @@
  */
 package edu.cnm.deepdive.paula.controller
 
+import edu.cnm.deepdive.paula.adapter.NotesInputHelper
+
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Bitmap
@@ -330,6 +332,7 @@ class RoutineFragment : Fragment() {
         dialogBinding.headerTitle.text = existing?.name ?: getString(R.string.dialog_new_routine_title)
         dialogBinding.nameInput.setText(existing?.name.orEmpty())
         dialogBinding.descriptionInput.setText(existing?.description.orEmpty())
+        NotesInputHelper.bind(dialogBinding.descriptionLayout, dialogBinding.descriptionInput, dialogBinding.root)
         dialogBinding.tutorialUrlInput.setText(existing?.tutorialUrl.orEmpty())
 
         var selectedCategoryId: Long? = existing?.categoryId
@@ -450,30 +453,31 @@ class RoutineFragment : Fragment() {
             dialogBinding.reminderTimeInput.text = null
         }
 
-        val builder = MaterialAlertDialogBuilder(context)
+        val dialog = MaterialAlertDialogBuilder(context)
             .setView(dialogBinding.root)
-
-        if (existing != null) {
-            builder.setNeutralButton(R.string.action_delete) { _, _ ->
-                routineViewModel.remove(existing)
-                ReminderManager.cancel(context.applicationContext, existing.id)
-            }
-        }
-
-        val dialog = builder.create()
+            .create()
         dialog.setOnDismissListener {
             activeDialogBinding = null
         }
 
+        if (existing != null) {
+            dialogBinding.btnDelete.visibility = View.VISIBLE
+            dialogBinding.btnDelete.setOnClickListener {
+                routineViewModel.remove(existing)
+                ReminderManager.cancel(context.applicationContext, existing.id)
+                dialog.dismiss()
+            }
+        }
+
         dialogBinding.btnCancel.setOnClickListener { dialog.dismiss() }
         dialogBinding.btnSave.setOnClickListener {
-            val name = dialogBinding.nameInput.text?.toString()?.trim().orEmpty()
+            val name = dialogBinding.nameInput.text?.toString()?.trim().orEmpty().take(100)
             if (name.isBlank()) {
                 dialogBinding.nameLayout.error = getString(R.string.error_task_title_required)
                 return@setOnClickListener
             }
             dialogBinding.nameLayout.error = null
-            val description = dialogBinding.descriptionInput.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val description = dialogBinding.descriptionInput.text?.toString()?.trim()?.take(500)?.takeIf { it.isNotEmpty() }
             val frequency = when (dialogBinding.frequencyChipGroup.checkedChipId) {
                 R.id.chip_frequency_weekdays -> "WEEKDAYS"
                 R.id.chip_frequency_weekends -> "WEEKENDS"
