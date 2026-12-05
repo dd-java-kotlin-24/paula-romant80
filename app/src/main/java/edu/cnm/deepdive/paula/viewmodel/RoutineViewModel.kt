@@ -170,4 +170,30 @@ class RoutineViewModel @Inject constructor(
         }
     }
 
+    fun createCategory(name: String, onCreated: (Category) -> Unit) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            try {
+                val saved = categoryRepository.save(
+                    Category(name = trimmed, colorHex = "#6750A4")
+                )
+                onCreated(saved)
+            } catch (e: Throwable) {
+                _throwable.postValue(e)
+            }
+        }
+    }
+
+    fun deleteCategory(category: Category, onDeleted: () -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                categoryRepository.remove(category)
+                onDeleted()
+            } catch (e: Throwable) {
+                _throwable.postValue(e)
+            }
+        }
+    }
+
 }

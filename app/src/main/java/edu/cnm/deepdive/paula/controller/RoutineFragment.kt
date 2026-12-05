@@ -333,16 +333,19 @@ class RoutineFragment : Fragment() {
         dialogBinding.tutorialUrlInput.setText(existing?.tutorialUrl.orEmpty())
 
         var selectedCategoryId: Long? = existing?.categoryId
-        val categoryOptions = listOf(getString(R.string.category_none)) + categoriesList.map { it.name }
-        val categoryAdapter = ArrayAdapter(context, android.R.layout.simple_dropdown_item_1line, categoryOptions)
-        dialogBinding.categorySelector.setAdapter(categoryAdapter)
-        val initialCategoryName = existing?.categoryId?.let { id ->
-            categoriesList.firstOrNull { it.id == id }?.name
-        } ?: getString(R.string.category_none)
-        dialogBinding.categorySelector.setText(initialCategoryName, false)
-        dialogBinding.categorySelector.setOnItemClickListener { _, _, position, _ ->
-            selectedCategoryId = if (position == 0) null else categoriesList.getOrNull(position - 1)?.id
-        }
+        CategoryDropdownHelper.bind(
+            context = context,
+            selector = dialogBinding.categorySelector,
+            getCategories = { categoriesList },
+            getSelectedId = { selectedCategoryId },
+            setSelectedId = { selectedCategoryId = it },
+            onCreateCategory = { catName, onCreated ->
+                routineViewModel.createCategory(catName, onCreated)
+            },
+            onDeleteCategory = { target, onDeleted ->
+                routineViewModel.deleteCategory(target, onDeleted)
+            }
+        )
 
         when (existing?.priority ?: 1) {
             2 -> dialogBinding.chipPriorityHigh.isChecked = true

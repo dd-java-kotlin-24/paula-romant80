@@ -158,4 +158,15 @@ class TaskViewModel @Inject constructor(
         }
     }
 
+    fun deleteCategory(category: Category, onDeleted: () -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                categoryRepository.remove(category)
+                onDeleted()
+            } catch (e: Throwable) {
+                _throwable.postValue(e)
+            }
+        }
+    }
+
 }

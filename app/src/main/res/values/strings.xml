@@ -78,7 +78,10 @@
     <string name="label_category">Category</string>
     <string name="category_none">None (General)</string>
     <string name="category_add_new">+ New Category…</string>
+    <string name="category_remove">- Remove Category…</string>
     <string name="title_new_category">New Category</string>
+    <string name="title_remove_category">Remove Category</string>
+    <string name="confirm_remove_category">Remove \"%1$s\"? Tasks and routines using it will switch to General.</string>
     <string name="hint_category_name">Category name</string>
     <string name="label_priority">Priority</string>
     <string name="label_due_date">Due Date</string>
