@@ -102,19 +102,14 @@ class TaskAdapter(
                 binding.dueDate.visibility = View.GONE
             }
 
-            // Priority Indicator
-            if (task.priority > 1) {
-                val context = binding.root.context
-                val text = if (task.priority >= 3) {
-                    context.getString(R.string.priority_high)
-                } else {
-                    context.getString(R.string.priority_medium)
-                }
-                binding.priorityBadge.text = text
-                binding.priorityBadge.visibility = View.VISIBLE
-            } else {
-                binding.priorityBadge.visibility = View.GONE
+            // Priority Indicator (0 = Low, 1 = Med, 2 = High)
+            val context = binding.root.context
+            binding.priorityBadge.text = when {
+                task.priority >= 2 -> context.getString(R.string.priority_high)
+                task.priority == 1 -> context.getString(R.string.priority_medium)
+                else -> context.getString(R.string.priority_low)
             }
+            binding.priorityBadge.visibility = View.VISIBLE
 
             // Category Chip
             val categoryName = task.categoryId?.let { categoryNames[it] }
