@@ -121,22 +121,16 @@
                 android:visibility="gone"
                 tools:visibility="visible" />
 
-            <TextView
+            <ImageView
                 android:id="@+id/how_to_chip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:layout_marginStart="8dp"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="2dp"
-                android:background="@drawable/badge_how_to"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="?attr/colorOnSecondaryContainer"
-                android:textStyle="bold"
-                android:gravity="center_vertical"
-                app:drawableStartCompat="@drawable/ic_ondemand_video"
-                android:drawablePadding="4dp"
-                app:drawableTint="?attr/colorOnSecondaryContainer"
-                android:text="@string/action_how_to"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_how_to"
+                android:padding="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_youtube_how_to"
                 tools:visibility="visible" />
 
         </LinearLayout>
